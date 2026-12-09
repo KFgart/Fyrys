@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ириска — курс · Fyrys</title>
+  <meta name="description" content="Курс ириски — игровой валюты чат-менеджера Fyrys в MAX. График в реальном времени.">
+  <meta name="theme-color" content="#0f1419">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍬%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-name">FYRYS</span>
+      <span class="brand-sub">чат-менеджер</span>
+    </div>
+    <a class="btn btn-buy" id="buy" href="#" target="_blank" rel="noopener" hidden>Купить ириски</a>
+  </header>
+
+  <main>
+    <section class="hero" aria-live="polite">
+      <div class="hero-label">🍬 Ириска</div>
+      <div class="hero-price"><span id="price">—</span> <span class="cur">₽</span></div>
+      <div class="hero-delta" id="delta24"></div>
+      <ul class="changes" id="changes"></ul>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <div class="seg" id="tfs" role="group" aria-label="Период свечи"></div>
+        <div class="seg" id="styles" role="group" aria-label="Вид графика">
+          <button type="button" data-style="candles">Свечи</button>
+          <button type="button" data-style="line">Линия</button>
+        </div>
+      </div>
+      <div class="legend" id="legend">&nbsp;</div>
+      <div class="chart" id="chart">
+        <div class="notice" id="notice" hidden></div>
+      </div>
+      <div class="status" id="status">загрузка…</div>
+      <details class="table-view">
+        <summary>Таблица последних свечей</summary>
+        <table>
+          <thead><tr><th>Время (МСК)</th><th>Откр.</th><th>Макс.</th><th>Мин.</th><th>Закр.</th><th>Покупки, ₽</th><th>Продажи, ₽</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="facts" id="facts" hidden>
+      <div class="fact"><b id="f-rate">—</b><span>за 1 🍬 в fyrys coin</span></div>
+      <div class="fact"><b id="f-fee">—</b><span>комиссия продажи</span></div>
+      <div class="fact"><b id="f-max">—</b><span>максимум одного заказа</span></div>
+    </section>
+  </main>
+
+  <footer>
+    <p id="disclaimer">Ириски — игровые единицы бота: не криптовалюта, не ценная бумага и не вклад. Вывести их в настоящие деньги нельзя.</p>
+    <p class="small"><a href="../">Магазин: цены, оферта, возврат и контакты</a></p>
+    <p class="small">Купить — в личке с ботом: «ириски». Время — московское. Графики: <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a>.</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="vendor/lightweight-charts.standalone.production.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
