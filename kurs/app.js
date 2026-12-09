@@ -22,15 +22,14 @@
   const C = { up: "#26a69a", down: "#ef5350", muted: "#8a94a3", grid: "#1a2029" };
   const VISIBLE_BARS = 120;
   const EVERY = { state: 15000, stats: 5000, trades: 3000, top: 60000, holders: 30000 };
-  // Цвет сделки: зелёный — покупки и обмен рублей на ириски; красный — продажи, обмены на рубли и coin, траты;
-  // жёлтый — майнинг создателей чатов (цену не двигает)
+  // Четыре типа: покупка (зелёный), продажа — продажи, обмены и траты (красный), добыто — майнинг создателей
+  // чатов (жёлтый), комиссия — сгоревшая комиссия, поднимает курс (синий)
   const KIND = {
-    buy: ["Покупка", "up"], gbuy: ["Обмен руб. → ириски", "up"], lbuy: ["Покупка (биржа)", "up"],
-    agive: ["Начисление", "up"],
-    sell: ["Обмен ириски → руб.", "down"], lsell: ["Продажа (биржа)", "down"], spend: ["Обмен на coin", "down"],
-    burn: ["Трата", "down"], mine: ["Майнинг", "mine"],
+    buy: ["Покупка", "up"], gbuy: ["Покупка", "up"], lbuy: ["Покупка", "up"], agive: ["Покупка", "up"],
+    sell: ["Продажа", "down"], lsell: ["Продажа", "down"], spend: ["Продажа", "down"], burn: ["Продажа", "down"],
+    mine: ["Добыто", "mine"], fee: ["Комиссия", "fee"],
   };
-  const ARROW = { up: "↑", down: "↓", mine: "+" };
+  const ARROW = { up: "↑", down: "↓", mine: "+", fee: "%" };
 
   const $ = (id) => document.getElementById(id);
   const store = {
@@ -89,6 +88,18 @@
     if (type === LC.TickMarkType.DayOfMonth) return fDay.format(d);
     if (type === LC.TickMarkType.TimeWithSeconds) return fTimeSec.format(d);
     return fTime.format(d);
+  }
+  // Влияние на цену: обычно 2 знака после запятой, маленькое — точнее (−0,0042%), чтобы не было «0,00%»
+  const fImpact = new Intl.NumberFormat("ru-RU", { maximumSignificantDigits: 2 });
+  function impactCell(v) {
+    const n = Number(v);
+    const td = el("td", "num wide");
+    if (v === null || v === undefined || v === "" || Number.isNaN(n)) { td.textContent = "—"; td.classList.add("flat"); return td; }
+    if (!n) { td.textContent = "0%"; td.classList.add("flat"); return td; }
+    const a = Math.abs(n);
+    td.textContent = (n > 0 ? "+" : "−") + (a >= 0.01 ? f2.format(a) : fImpact.format(a)) + "%";
+    td.classList.add(n > 0 ? "up" : "down");
+    return td;
   }
   // Ячейка с именем: длинное — с «…» по ширине колонки, целиком — при наведении
   function nameCell(cls, name) {
@@ -304,7 +315,7 @@
     const tb = $("t-trades").tBodies[0];
     tb.textContent = "";
     rows.forEach((t) => {
-      const [label, side] = KIND[t.kind] || [t.kind, t.side === "buy" ? "up" : (t.side === "mine" ? "mine" : "down")];
+      const [label, side] = KIND[t.kind] || ["Сделка", { buy: "up", mine: "mine", fee: "fee" }[t.side] || "down"];
       const tr = el("tr");
       tr.append(el("td", "muted dt", ago(t.t)));
       const td = el("td");
@@ -315,8 +326,7 @@
       tr.append(td);
       tr.append(el("td", "num " + side, money(t.rub)));
       tr.append(el("td", "num wide " + side, qty(t.iriski)));
-      const im = pct(t.impact);   // влияние на цену: на сколько % сделка сдвинула курс
-      tr.append(el("td", "num wide " + im.cls, (im.cls === "up" ? "+" : "") + im.text));
+      tr.append(impactCell(t.impact));
       tr.append(el("td", "num " + side, price4(t.price)));
       tr.append(nameCell("right name", t.name));
       tb.append(tr);

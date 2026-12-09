@@ -22,6 +22,7 @@ button { font: inherit; color: inherit; }
 .down { color: var(--down); }
 .flat { color: var(--muted); }
 .mine { color: var(--gold); }
+.fee { color: #6aa2ff; }
 [hidden] { display: none !important; }
 
 /* ---------- Шапка ---------- */
@@ -90,6 +91,7 @@ table.grid { width: 100%; border-collapse: collapse; font-variant-numeric: tabul
 .arrow.up { background: var(--up); }
 .arrow.down { background: var(--down); }
 .arrow.mine { background: var(--gold); font-size: 14px; }
+.arrow.fee { background: #6aa2ff; font-size: 11px; }
 .sub { display: block; color: var(--muted); font-size: 12px; }
 .grid .ago { display: none; }
 .boxes.three .box small { font-size: 10px; letter-spacing: 0; }
