@@ -1,4 +1,5 @@
-// Живой график ириски: данные из API бота (/iriska/api/state и /iriska/api/candles).
+// Живой график ириски. Данные — готовые файлы на VPS (/iriska/api/state.json, /iriska/api/candles/<tf>.json),
+// которые раз в 2 секунды обновляет служба iriska-cache; если их нет — прямой API бота.
 (() => {
   "use strict";
 
@@ -170,10 +171,30 @@
   }
 
   // ---------- Данные ----------
-  async function api(path) {
-    const r = await fetch(API + path, { cache: "no-store" });
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    return r.json();
+  // Где брать данные: готовые файлы на VPS (сколько бы людей ни смотрели, бот получает одни и те же запросы)
+  // или напрямую у бота. Если адрес отвечает 404, сайт сам переключается на другой способ.
+  let STATIC = cfg.apiStatic !== false;
+  const PATHS = {
+    true: {
+      state: () => "/iriska/api/state.json",
+      full: (tf) => `/iriska/api/candles/${tf}.json`,
+      tail: (tf) => `/iriska/api/candles/${tf}-tail.json`,
+    },
+    false: {
+      state: () => "/iriska/api/state",
+      full: (tf) => `/iriska/api/candles?tf=${tf}&limit=${TF[tf].limit}`,
+      tail: (tf) => `/iriska/api/candles?tf=${tf}&limit=3`,
+    },
+  };
+  async function api(kind, tf) {
+    let mode = STATIC;
+    for (let attempt = 0; ; attempt++) {
+      const r = await fetch(API + PATHS[mode][kind](tf), { cache: "no-store" });
+      if (r.status === 404 && attempt === 0) { mode = !mode; continue; }
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      STATIC = mode;   // запоминаем способ, который сработал
+      return r.json();
+    }
   }
 
   const toBar = (c) => ({
@@ -184,7 +205,7 @@
   async function loadAll() {
     const gen = ++view.gen;
     const tf = view.tf;
-    const data = await api(`/iriska/api/candles?tf=${tf}&limit=${TF[tf].limit}`);
+    const data = await api("full", tf);
     if (gen !== view.gen) return;
     const bars = data.candles.map(toBar);
     view.bars = bars;
@@ -208,7 +229,7 @@
   // (вкладка была в фоне) — грузим всё заново.
   async function refreshCandles() {
     const gen = view.gen;
-    const data = await api(`/iriska/api/candles?tf=${view.tf}&limit=3`);
+    const data = await api("tail", view.tf);
     if (gen !== view.gen) return;
     const fresh = data.candles.map(toBar);
     const last = view.bars[view.bars.length - 1];
@@ -226,7 +247,7 @@
   }
 
   async function refreshState() {
-    const st = await api("/iriska/api/state");
+    const st = await api("state");
     $("price").textContent = fmt4(st.price);
     document.title = `${fmt4(st.price)} ₽ — Ириска · Fyrys`;
     const d = pct(st.change_24h_pct);
