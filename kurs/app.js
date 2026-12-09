@@ -189,7 +189,14 @@
   async function api(kind, tf) {
     let mode = STATIC;
     for (let attempt = 0; ; attempt++) {
-      const r = await fetch(API + PATHS[mode][kind](tf), { cache: "no-store" });
+      let r;
+      try {
+        r = await fetch(API + PATHS[mode][kind](tf), { cache: "no-store" });
+      } catch (e) {
+        // Ответ без разрешения CORS (например, 404 от бота) браузер не показывает — пробуем другой способ
+        if (attempt === 0) { mode = !mode; continue; }
+        throw e;
+      }
       if (r.status === 404 && attempt === 0) { mode = !mode; continue; }
       if (!r.ok) throw new Error("HTTP " + r.status);
       STATIC = mode;   // запоминаем способ, который сработал
