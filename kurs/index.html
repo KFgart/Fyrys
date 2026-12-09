@@ -2,67 +2,162 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ириска — курс · Fyrys</title>
-  <meta name="description" content="Курс ириски — игровой валюты чат-менеджера Fyrys в MAX. График в реальном времени.">
-  <meta name="theme-color" content="#0f1419">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍬%3C/text%3E%3C/svg%3E">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ириска / RUB — курс · Fyrys</title>
+  <meta name="description" content="Курс ириски — игровой валюты чат-менеджера Fyrys в MAX: живой график, сделки, топ трейдеров и холдеры.">
+  <meta name="theme-color" content="#0b0e13">
+  <link rel="icon" href="img/favicon.png">
   <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+  <script src="vendor/lightweight-charts.standalone.production.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
-<body>
+<body data-view="both">
   <header class="top">
-    <div class="brand">
+    <a class="brand" href="./" aria-label="Fyrys — курс ириски">
+      <img src="img/logo.png" alt="" width="22" height="40">
       <span class="brand-name">FYRYS</span>
-      <span class="brand-sub">чат-менеджер</span>
-    </div>
-    <a class="btn btn-buy" id="buy" href="#" target="_blank" rel="noopener" hidden>Купить ириски</a>
+    </a>
+    <button class="btn-max" id="login" type="button">Войти через MAX</button>
+    <div class="frac" aria-label="fyrys / kfgart"><span>fyrys</span><i></i><span>kfgart</span></div>
   </header>
 
-  <main>
-    <section class="hero" aria-live="polite">
-      <div class="hero-label">🍬 Ириска</div>
-      <div class="hero-price"><span id="price">—</span> <span class="cur">₽</span></div>
-      <div class="hero-delta" id="delta24"></div>
-      <ul class="changes" id="changes"></ul>
-    </section>
-
-    <section class="card">
-      <div class="toolbar">
-        <div class="seg" id="tfs" role="group" aria-label="Период свечи"></div>
-        <div class="seg" id="styles" role="group" aria-label="Вид графика">
-          <button type="button" data-style="candles">Свечи</button>
-          <button type="button" data-style="line">Линия</button>
+  <div class="layout">
+    <main class="main">
+      <section class="chart-card" id="chart-card">
+        <div class="toolbar">
+          <div class="seg" id="tfs" role="group" aria-label="Период свечи"></div>
+          <div class="seg" id="styles" role="group" aria-label="Вид графика">
+            <button type="button" data-style="line" aria-label="Линия">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 17l5-6 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" data-style="candles" aria-label="Свечи">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 3v4M7 17v4M17 3v6M17 19v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="4.5" y="7" width="5" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14.5" y="9" width="5" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            </button>
+          </div>
         </div>
+        <div class="pair-line">
+          <img src="img/logo.png" alt="" width="10" height="18">
+          <b>ИРИСКА / RUB</b><span class="muted"> · <span id="tf-name">1ч</span> · Fyrys</span>
+          <span class="live" title="обновляется само"></span>
+        </div>
+        <div class="legend" id="legend">&nbsp;</div>
+        <div class="chart" id="chart"><div class="notice" id="notice" hidden></div></div>
+        <div class="chart-foot"><span id="status">загрузка…</span><span id="clock"></span></div>
+      </section>
+
+      <section class="data-card" id="data-card">
+        <nav class="tabs" role="tablist">
+          <button type="button" role="tab" data-tab="trades" aria-selected="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Сделки
+          </button>
+          <button type="button" role="tab" data-tab="top" aria-selected="false">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 21h8M12 17v4M6 4h12v4a6 6 0 0 1-12 0V4zM6 6H3a3 3 0 0 0 3 4M18 6h3a3 3 0 0 1-3 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Топ трейдеры
+          </button>
+          <button type="button" role="tab" data-tab="holders" aria-selected="false">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Холдеры <span id="holders-count"></span>
+          </button>
+        </nav>
+        <div class="table-wrap">
+          <table class="grid" id="t-trades">
+            <thead><tr><th class="dt">Время</th><th><span class="lbl">Тип</span><span class="ago">Сделка</span></th><th class="num">₽</th><th class="num wide">Ириски</th><th class="num">Цена</th><th class="right">Трейдер</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <table class="grid" id="t-top" hidden>
+            <thead><tr><th>#</th><th>Трейдер</th><th class="num">Оборот</th><th class="num">Куплено</th><th class="num">Продано</th><th class="num wide">Добыто</th><th class="num wide">Потрачено</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <table class="grid" id="t-holders" hidden>
+            <thead><tr><th>#</th><th>Владелец</th><th class="num">Ириски</th><th class="num">Доля</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="empty" id="empty" hidden>Пока пусто.</p>
+        </div>
+      </section>
+    </main>
+
+    <aside class="side" id="side">
+      <div class="side-head">
+        <div class="pair">
+          <img src="img/logo.png" alt="" width="14" height="26">
+          <b>ИРИСКА</b><span class="muted">/ RUB</span>
+        </div>
+        <div class="chain muted">Fyrys · чат-менеджер в MAX</div>
       </div>
-      <div class="legend" id="legend">&nbsp;</div>
-      <div class="chart" id="chart">
-        <div class="notice" id="notice" hidden></div>
+      <img class="banner" src="img/banner.jpg" alt="FYRYS — chat manager" width="960" height="567">
+      <div class="links">
+        <a id="l-bot" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Бот в MAX</a>
+        <a href="../">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 8h16l-1.5 12h-13L4 8zM8 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Магазин</a>
+        <a href="../oferta.html">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 3h9l4 4v14H6V3zM14 3v5h5M9 13h7M9 17h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Оферта</a>
       </div>
-      <div class="status" id="status">загрузка…</div>
-      <details class="table-view">
-        <summary>Таблица последних свечей</summary>
-        <table>
-          <thead><tr><th>Время (МСК)</th><th>Откр.</th><th>Макс.</th><th>Мин.</th><th>Закр.</th><th>Покупки, ₽</th><th>Продажи, ₽</th></tr></thead>
-          <tbody id="rows"></tbody>
-        </table>
-      </details>
-    </section>
 
-    <section class="facts" id="facts" hidden>
-      <div class="fact"><b id="f-rate">—</b><span>за 1 🍬 в fyrys coin</span></div>
-      <div class="fact"><b id="f-fee">—</b><span>комиссия продажи</span></div>
-      <div class="fact"><b id="f-max">—</b><span>максимум одного заказа</span></div>
-    </section>
-  </main>
+      <div class="boxes two">
+        <div class="box big"><small>ЦЕНА</small><b><span id="s-price">—</span> ₽</b></div>
+        <div class="box big"><small>1 🍬 В FYRYS COIN</small><b><span id="s-rate">—</span> 🪙</b></div>
+      </div>
+      <div class="boxes three">
+        <div class="box"><small>КАПИТАЛИЗАЦИЯ</small><b id="s-mcap">—</b></div>
+        <div class="box"><small>В ОБОРОТЕ</small><b id="s-supply">—</b></div>
+        <div class="box"><small>ХОЛДЕРЫ</small><b id="s-holders">—</b></div>
+      </div>
+      <div class="boxes four changes" id="s-changes">
+        <div class="box"><small>5М</small><b data-k="5m">—</b></div>
+        <div class="box"><small>1Ч</small><b data-k="1h">—</b></div>
+        <div class="box"><small>6Ч</small><b data-k="6h">—</b></div>
+        <div class="box"><small>24Ч</small><b data-k="24h">—</b></div>
+      </div>
 
-  <footer>
-    <p id="disclaimer">Ириски — игровые единицы бота: не криптовалюта, не ценная бумага и не вклад. Вывести их в настоящие деньги нельзя.</p>
-    <p class="small"><a href="../">Магазин: цены, оферта, возврат и контакты</a></p>
-    <p class="small">Купить — в личке с ботом: «ириски». Время — московское. Графики: <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a>.</p>
-  </footer>
+      <div class="day">
+        <div class="day-row">
+          <div><small>СДЕЛКИ 24Ч</small><b id="d-txns">—</b></div>
+          <div class="split">
+            <div class="pair2"><div><small>ПОКУПКИ</small><b id="d-buys">—</b></div><div class="r"><small>ПРОДАЖИ</small><b id="d-sells">—</b></div></div>
+            <div class="bar"><i id="b-txns"></i></div>
+          </div>
+        </div>
+        <div class="day-row">
+          <div><small>ОБЪЁМ 24Ч</small><b id="d-vol">—</b></div>
+          <div class="split">
+            <div class="pair2"><div><small>ПОКУПКИ</small><b id="d-bvol">—</b></div><div class="r"><small>ПРОДАЖИ</small><b id="d-svol">—</b></div></div>
+            <div class="bar"><i id="b-vol"></i></div>
+          </div>
+        </div>
+        <div class="day-row">
+          <div><small>ТРЕЙДЕРЫ</small><b id="d-traders">—</b></div>
+          <div class="split">
+            <div class="pair2"><div><small>ПОКУПАТЕЛИ</small><b id="d-buyers">—</b></div><div class="r"><small>ПРОДАВЦЫ</small><b id="d-sellers">—</b></div></div>
+            <div class="bar"><i id="b-traders"></i></div>
+          </div>
+        </div>
+        <div class="day-row single"><div><small>ДОБЫТО МАЙНИНГОМ ЗА 24Ч</small><b id="d-mined">—</b></div></div>
+      </div>
 
-  <script src="config.js"></script>
-  <script src="vendor/lightweight-charts.standalone.production.js"></script>
-  <script src="app.js"></script>
+      <div class="trade-btns">
+        <a class="btn buy" id="b-buy" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 16V8M8.5 11.5L12 8l3.5 3.5" stroke="#0b0e13" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Купить</a>
+        <a class="btn sell" id="b-sell" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 8v8M8.5 12.5L12 16l3.5-3.5" stroke="#0b0e13" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Продать</a>
+      </div>
+      <p class="hint muted">Купить и продать — в личке с ботом: напишите «ириски».</p>
+      <p class="disclaimer muted" id="disclaimer">Ириски — игровые единицы бота: не криптовалюта, не ценная бумага и не вклад. Вывести их в настоящие деньги нельзя.</p>
+      <p class="credits muted">Время — московское. Графики: <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a>.</p>
+    </aside>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Разделы">
+    <button type="button" data-view="info">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 11v6M12 7.5v.5" stroke="#0b0e13" stroke-width="2.4" stroke-linecap="round"/></svg>Инфо</button>
+    <button type="button" data-view="both">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="1.5" fill="currentColor"/><rect x="3" y="13" width="18" height="7" rx="1.5" fill="currentColor" opacity=".6"/></svg>График + сделки</button>
+    <button type="button" data-view="chart">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 20h18M4 16l5-6 4 3 7-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>График</button>
+    <button type="button" data-view="txns">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Сделки</button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" hidden></div>
 </body>
 </html>
