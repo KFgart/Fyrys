@@ -22,14 +22,14 @@
   const C = { up: "#26a69a", down: "#ef5350", muted: "#8a94a3", grid: "#1a2029" };
   const VISIBLE_BARS = 120;
   const EVERY = { state: 15000, stats: 5000, trades: 3000, top: 60000, holders: 30000 };
-  // Четыре типа: покупка (зелёный), продажа — продажи, обмены и траты (красный), добыто — майнинг создателей
-  // чатов (жёлтый), комиссия — сгоревшая комиссия, поднимает курс (синий)
+  // Три типа: покупка (зелёный) — покупки и сгоревшие комиссии (они поднимают курс), продажа (красный) —
+  // продажи, обмены и траты, добыто (жёлтый) — майнинг создателей чатов
   const KIND = {
-    buy: ["Покупка", "up"], gbuy: ["Покупка", "up"], lbuy: ["Покупка", "up"], agive: ["Покупка", "up"],
+    buy: ["Покупка", "up"], gbuy: ["Покупка", "up"], lbuy: ["Покупка", "up"], agive: ["Покупка", "up"], fee: ["Покупка", "up"],
     sell: ["Продажа", "down"], lsell: ["Продажа", "down"], spend: ["Продажа", "down"], burn: ["Продажа", "down"],
-    mine: ["Добыто", "mine"], fee: ["Комиссия", "fee"],
+    mine: ["Добыто", "mine"],
   };
-  const ARROW = { up: "↑", down: "↓", mine: "+", fee: "%" };
+  const ARROW = { up: "↑", down: "↓", mine: "+" };
 
   const $ = (id) => document.getElementById(id);
   const store = {
@@ -116,6 +116,12 @@
     if (text !== undefined) e.textContent = text;
     return e;
   }
+  function openLocked() {
+    const m = $("locked-info");
+    m.hidden = false;
+    $("locked-ok").focus();
+  }
+  function closeLocked() { $("locked-info").hidden = true; }
   function toast(text) {
     const t = $("toast");
     t.textContent = text;
@@ -315,7 +321,7 @@
     const tb = $("t-trades").tBodies[0];
     tb.textContent = "";
     rows.forEach((t) => {
-      const [label, side] = KIND[t.kind] || ["Сделка", { buy: "up", mine: "mine", fee: "fee" }[t.side] || "down"];
+      const [label, side] = KIND[t.kind] || ["Сделка", { buy: "up", fee: "up", mine: "mine" }[t.side] || "down"];
       const tr = el("tr");
       tr.append(el("td", "muted dt", ago(t.t)));
       const td = el("td");
@@ -355,13 +361,37 @@
     });
     return rows.length;
   }
+  // Строка «Заблокированные монеты» (баланс самого бота): без номера, стоит на своём месте по количеству, со знаком «?»
+  function lockedName() {
+    const td = el("td", "name");
+    const wrap = el("span", "lockname");
+    const nm = el("span", "nm", "Заблокированные монеты");
+    nm.title = "Заблокированные монеты";
+    const q = el("button", "q", "?");
+    q.type = "button";
+    q.title = "Что это?";
+    q.setAttribute("aria-label", "Что такое заблокированные монеты");
+    q.addEventListener("click", openLocked);
+    wrap.append(nm, q);
+    td.append(wrap);
+    return td;
+  }
   function renderHolders(data) {
     const tb = $("t-holders").tBodies[0];
     tb.textContent = "";
-    (data.holders || []).forEach((h, i) => {
+    let n = 0;
+    (data.holders || []).forEach((h) => {
       const tr = el("tr");
-      tr.append(el("td", "rank", "#" + (i + 1)));
-      tr.append(nameCell("name", h.name));
+      if (h.locked) {
+        tr.className = "locked";
+        const rk = el("td", "rank lock", "🔒");
+        rk.title = "Без места в рейтинге";
+        tr.append(rk, lockedName());
+      } else {
+        n += 1;
+        tr.append(el("td", "rank", "#" + (h.rank || n)));
+        tr.append(nameCell("name", h.name));
+      }
       tr.append(el("td", "num", qty(h.iriski) + " 🍬"));
       const td = el("td", "num");
       const share = el("span", "share");
@@ -462,7 +492,10 @@
   }));
   document.querySelectorAll(".bottom-nav button").forEach((b) => b.addEventListener("click", () => setPage(b.dataset.view)));
   $("login").addEventListener("click", () => toast("Вход через MAX скоро появится"));
-  ["l-bot", "b-buy", "b-sell"].forEach((id) => {
+  $("locked-ok").addEventListener("click", closeLocked);
+  $("locked-info").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeLocked(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("locked-info").hidden) closeLocked(); });
+  ["l-bot", "b-buy", "b-sell", "locked-bot"].forEach((id) => {
     const a = $(id);
     if (BOT) a.href = BOT; else a.hidden = true;
   });

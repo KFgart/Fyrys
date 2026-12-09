@@ -158,6 +158,21 @@
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Сделки</button>
   </nav>
 
+  <div class="modal" id="locked-info" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="locked-title">
+      <h2 id="locked-title">🔒 Заблокированные монеты</h2>
+      <p>Это ириски на счёте самого бота Ирис. Они выведены из оборота и <b>больше никогда не продаются</b>.
+        У этой строки нет места в рейтинге, но она стоит среди холдеров по количеству ирисок.</p>
+      <p><b>Как заблокировать (сжечь) свои ириски:</b> переведите их Ирису в MAX — напишите боту
+        <code>передать 100 ирисок ирису</code>. Берётся обычная комиссия перевода.</p>
+      <p class="warn">⚠️ Заблокированные ириски <b>возврату не подлежат</b>: вернуть их нельзя.</p>
+      <div class="modal-btns">
+        <a class="btn" id="locked-bot" target="_blank" rel="noopener">Открыть в MAX</a>
+        <button type="button" class="btn" id="locked-ok">Понятно</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" hidden></div>
 </body>
 </html>
