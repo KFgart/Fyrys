@@ -22,10 +22,15 @@
   const C = { up: "#26a69a", down: "#ef5350", muted: "#8a94a3", grid: "#1a2029" };
   const VISIBLE_BARS = 120;
   const EVERY = { state: 15000, stats: 5000, trades: 3000, top: 60000, holders: 30000 };
+  // Цвет сделки: зелёный — покупки и обмен рублей на ириски; красный — продажи, обмены на рубли и coin, траты;
+  // жёлтый — майнинг создателей чатов (цену не двигает)
   const KIND = {
-    buy: ["Покупка", "up"], gbuy: ["Покупка", "up"], lbuy: ["Покупка", "up"], agive: ["Начисление", "up"],
-    sell: ["Продажа", "down"], lsell: ["Продажа", "down"], spend: ["Обмен на coin", "down"], burn: ["Трата", "down"],
+    buy: ["Покупка", "up"], gbuy: ["Обмен руб. → ириски", "up"], lbuy: ["Покупка (биржа)", "up"],
+    agive: ["Начисление", "up"],
+    sell: ["Обмен ириски → руб.", "down"], lsell: ["Продажа (биржа)", "down"], spend: ["Обмен на coin", "down"],
+    burn: ["Трата", "down"], mine: ["Майнинг", "mine"],
   };
+  const ARROW = { up: "↑", down: "↓", mine: "+" };
 
   const $ = (id) => document.getElementById(id);
   const store = {
@@ -290,13 +295,13 @@
     const tb = $("t-trades").tBodies[0];
     tb.textContent = "";
     rows.forEach((t) => {
-      const [label, side] = KIND[t.kind] || [t.kind, t.side === "buy" ? "up" : "down"];
+      const [label, side] = KIND[t.kind] || [t.kind, t.side === "buy" ? "up" : (t.side === "mine" ? "mine" : "down")];
       const tr = el("tr");
       tr.append(el("td", "muted dt", ago(t.t)));
       const td = el("td");
       const type = el("span", "type " + side);
       // на телефоне вместо названия — сколько прошло (как в колонке TXN у DEX)
-      type.append(el("span", "arrow " + side, side === "up" ? "↑" : "↓"), el("span", "lbl", label), el("span", "ago muted", ago(t.t)));
+      type.append(el("span", "arrow " + side, ARROW[side] || "↓"), el("span", "lbl", label), el("span", "ago muted", ago(t.t)));
       td.append(type);
       tr.append(td);
       tr.append(el("td", "num " + side, money(t.rub)));
