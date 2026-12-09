@@ -80,7 +80,9 @@ table.grid { width: 100%; border-collapse: collapse; font-variant-numeric: tabul
 .grid tr:hover td { background: rgba(255,255,255,.02); }
 .grid .num { text-align: right; }
 .grid .right { text-align: right; }
-.grid .name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+.grid .name { max-width: 180px; }
+.grid .nm { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  vertical-align: bottom; unicode-bidi: isolate; }
 .grid td.right.name { margin-left: auto; }
 .type { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
 .arrow { display: inline-flex; width: 18px; height: 18px; border-radius: 50%; align-items: center; justify-content: center;

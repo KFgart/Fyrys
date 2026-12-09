@@ -90,6 +90,15 @@
     if (type === LC.TickMarkType.TimeWithSeconds) return fTimeSec.format(d);
     return fTime.format(d);
   }
+  // Ячейка с именем: длинное — с «…» по ширине колонки, целиком — при наведении
+  function nameCell(cls, name) {
+    const td = el("td", cls);
+    const span = el("span", "nm", name || "—");
+    span.title = name || "";
+    span.dir = "auto";
+    td.append(span);
+    return td;
+  }
   function el(tag, cls, text) {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -309,7 +318,7 @@
       const im = pct(t.impact);   // влияние на цену: на сколько % сделка сдвинула курс
       tr.append(el("td", "num wide " + im.cls, (im.cls === "up" ? "+" : "") + im.text));
       tr.append(el("td", "num " + side, price4(t.price)));
-      tr.append(el("td", "right name", t.name));
+      tr.append(nameCell("right name", t.name));
       tb.append(tr);
     });
     return rows.length;
@@ -326,7 +335,7 @@
     rows.forEach((t, i) => {
       const tr = el("tr");
       tr.append(el("td", "rank", "#" + (i + 1)));
-      tr.append(el("td", "name", t.name));
+      tr.append(nameCell("name", t.name));
       tr.append(el("td", "num", qty(t.turnover) + " 🍬"));
       tr.append(cell2(qty(t.bought) + " 🍬", money(t.bought_rub) + " ₽"));
       tr.append(cell2(qty(t.sold) + " 🍬", money(t.sold_rub) + " ₽"));
@@ -342,7 +351,7 @@
     (data.holders || []).forEach((h, i) => {
       const tr = el("tr");
       tr.append(el("td", "rank", "#" + (i + 1)));
-      tr.append(el("td", "name", h.name));
+      tr.append(nameCell("name", h.name));
       tr.append(el("td", "num", qty(h.iriski) + " 🍬"));
       const td = el("td", "num");
       const share = el("span", "share");
