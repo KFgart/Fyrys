@@ -143,6 +143,7 @@ table.grid { width: 100%; border-collapse: collapse; font-variant-numeric: tabul
   overflow: hidden; text-overflow: ellipsis; }
 .box b { display: block; font-size: 15px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .box.big b { font-size: 18px; }
+.coin { vertical-align: -2px; }
 .changes .box b { font-size: 14px; }
 .day { background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 4px 10px; margin-bottom: 10px; }
 .day-row { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
