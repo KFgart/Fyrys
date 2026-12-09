@@ -61,8 +61,8 @@
     if (v === null || v === undefined || v === "") return { text: "—", cls: "flat" };
     const n = Number(v);
     const r = Math.round(Math.abs(n) * 100) / 100;
-    if (!r) return { text: "0.00%", cls: "flat" };
-    return { text: (n > 0 ? "" : "−") + r.toFixed(2) + "%", cls: n > 0 ? "up" : "down" };
+    if (!r) return { text: f2.format(0) + "%", cls: "flat" };
+    return { text: (n > 0 ? "" : "−") + f2.format(r) + "%", cls: n > 0 ? "up" : "down" };
   }
   function ago(iso) {
     const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
@@ -301,6 +301,8 @@
       tr.append(td);
       tr.append(el("td", "num " + side, money(t.rub)));
       tr.append(el("td", "num wide " + side, qty(t.iriski)));
+      const im = pct(t.impact);   // влияние на цену: на сколько % сделка сдвинула курс
+      tr.append(el("td", "num wide " + im.cls, (im.cls === "up" ? "+" : "") + im.text));
       tr.append(el("td", "num " + side, price4(t.price)));
       tr.append(el("td", "right name", t.name));
       tb.append(tr);
