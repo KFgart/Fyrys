@@ -201,7 +201,7 @@
     renderPacks();
     if (!state.info.enabled) {
       $("shop-off").hidden = false;
-      $("shop-off").textContent = "Оплата на сайте скоро заработает. Пока ириски можно купить в боте.";
+      $("shop-off").textContent = "Приём оплаты на сайте через ЮKassa подключается. Пока ириски можно купить в боте.";
     }
     const first = (state.info.packs || []).find((p) => p.qty === 100) || (state.info.packs || [])[0];
     if (first) { $("qty").value = first.qty; setQty(first.qty, first.amount); }
