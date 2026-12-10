@@ -3,42 +3,105 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Оплата прошла — Fyrys</title>
-<meta name="description" content="Оплата прошла — Fyrys">
-<style>
-:root{--ink:#1d2330;--muted:#5b6473;--line:#e3e6ec;--accent:#e2557a;--bg:#fbfaf8}
-*{box-sizing:border-box}
-body{margin:0;font:16px/1.55 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
-main{max-width:760px;margin:0 auto;padding:24px 18px 48px}
-header{border-bottom:1px solid var(--line);margin-bottom:8px;padding-bottom:16px}
-h1{font-size:28px;line-height:1.2;margin:8px 0 6px}
-h2{font-size:20px;margin:32px 0 8px}
-h3{font-size:17px;margin:20px 0 6px}
-p,li{margin:6px 0}
-ul,ol{padding-left:22px}
-.lead{color:var(--muted);margin:0}
-nav a{margin-right:14px;display:inline-block;white-space:nowrap}
-a{color:var(--accent)}
-table{border-collapse:collapse;width:100%;margin:8px 0}
-td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
-th{color:var(--muted);font-weight:600;width:42%}
-.note{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}
-footer{border-top:1px solid var(--line);margin-top:40px;padding-top:14px;color:var(--muted);font-size:14px}
-</style>
+<title>Заказ ирисок — Fyrys</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="kurs/img/favicon.png">
+<link rel="stylesheet" href="shop.css">
 </head>
 <body>
-<main>
-<header>
-<h1>✅ Оплата прошла</h1>
-<p class="lead">Ириски зачислятся на баланс в боте автоматически, обычно в течение минуты. Бот пришлёт сообщение о зачислении.</p>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html"><img src="kurs/img/logo.png" alt="">Fyrys</a>
+    <nav><a href="index.html#kupit">Купить</a><a href="index.html#vozvrat">Возврат</a><a href="index.html#kontakty">Контакты</a></nav>
+  </div>
 </header>
-<p><a href="https://max.ru/se13601639_1_bot">Вернуться в бота</a></p>
-<p>Если ириски не пришли в течение 24 часов, напишите нам — контакты ниже. Условия — в <a href="oferta.html">оферте</a>.</p>
+<main>
+<section class="card">
+  <h1 id="title">Заказ ирисок</h1>
+  <p class="status" id="status"><span class="spinner"></span>Проверяем оплату…</p>
+  <p id="details"></p>
+  <p id="actions"></p>
+  <p class="hint" id="general">Ириски зачисляются на баланс в боте автоматически, обычно в течение минуты после оплаты. Бот пришлёт сообщение о зачислении. Если ириски не пришли в течение 24 часов, напишите на <a href="mailto:leonid.gart8@gmail.com">leonid.gart8@gmail.com</a> — зачислим их или вернём деньги. Условия — в <a href="oferta.html">оферте</a>.</p>
+  <p><a data-bot href="https://max.ru/se13601639_1_bot">Открыть бота в MAX</a></p>
+</section>
 <footer>
-<p>Исполнитель: Гарт Леонид Александрович, плательщик налога на профессиональный доход (самозанятый), ИНН 741855757620.<br>
-Связь: <a href="mailto:leonid.gart8@gmail.com">leonid.gart8@gmail.com</a></p>
-<p><a href="index.html">Магазин</a> · <a href="oferta.html">Публичная оферта и возврат</a></p>
+  <p>Исполнитель: Гарт Леонид Александрович, плательщик налога на профессиональный доход (самозанятый), ИНН 741855757620.<br>
+  Связь: <a href="mailto:leonid.gart8@gmail.com">leonid.gart8@gmail.com</a></p>
+  <p><a href="index.html">Магазин</a> · <a href="oferta.html">Публичная оферта и возврат</a> · <a href="privacy.html">Политика обработки персональных данных</a></p>
 </footer>
 </main>
+<script src="kurs/config.js"></script>
+<script>
+(function () {
+  "use strict";
+  const cfg = window.FYRYS || {};
+  const API = String(cfg.apiBase || "").replace(/\/+$/, "");
+  const $ = (id) => document.getElementById(id);
+  const money = (v) => new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(v));
+  if (cfg.botUrl) document.querySelectorAll("[data-bot]").forEach((a) => { a.href = cfg.botUrl; });
+  let id = new URLSearchParams(window.location.search).get("order") || "";
+  try { if (!id) id = localStorage.getItem("fyrys-shop-last") || ""; } catch (e) { /* приватный режим */ }
+
+  function show(cls, text, details) {
+    const st = $("status");
+    st.className = "status " + (cls || "");
+    st.textContent = text;
+    if (cls === "wait") { const sp = document.createElement("span"); sp.className = "spinner"; st.prepend(sp); }
+    $("details").textContent = details || "";
+  }
+  function action(text, href) {
+    const a = $("actions");
+    a.textContent = "";
+    if (!href) return;
+    const b = document.createElement("a");
+    b.className = "btn primary";
+    b.href = href;
+    b.textContent = text;
+    a.append(b);
+  }
+
+  if (!id || !/^[0-9a-f-]{36}$/.test(id) || !API) {
+    // Переход со страницы оплаты без номера заказа (например, из бота): общий текст
+    $("title").textContent = "✅ Спасибо за оплату";
+    show("", "Ириски зачислятся на баланс в боте автоматически.");
+    return;
+  }
+  const started = Date.now();
+  async function check() {
+    let o;
+    try {
+      const r = await fetch(API + "/iriska/shop/order?id=" + id, { cache: "no-store" });
+      o = await r.json();
+      if (!r.ok) throw new Error(o.error || "Заказ не найден");
+    } catch (e) {
+      if (Date.now() - started < 30000) { setTimeout(check, 4000); return; }
+      show("bad", "Не удалось проверить заказ", "Если оплата прошла, ириски всё равно зачислятся. " + e.message);
+      return;
+    }
+    const what = `Заказ № ${o.id.slice(0, 8)}: ${o.qty} 🍬 за ${money(o.amount)} ₽, получатель — ${o.name}.`;
+    if (o.status === "paid") {
+      $("title").textContent = "✅ Оплата прошла";
+      show("ok", `Зачислено ${o.qty} 🍬`, what + " Бот пришлёт сообщение о зачислении.");
+      action("Купить ещё", "index.html#kupit");
+      return;
+    }
+    if (o.status === "canceled" || o.status === "failed") {
+      $("title").textContent = "Оплата не прошла";
+      show("bad", "Платёж отменён — деньги не списаны", what);
+      action("Оформить заново", "index.html#kupit");
+      return;
+    }
+    if (Date.now() - started < 180000) {
+      show("wait", "Ждём подтверждение оплаты…", what);
+      action(o.pay_url ? "Перейти к оплате" : "", o.pay_url);
+      setTimeout(check, 3000);
+    } else {
+      show("", "Оплата ещё не подтверждена", what + " Если вы оплатили — ириски зачислятся автоматически, страницу можно закрыть.");
+      action(o.pay_url ? "Перейти к оплате" : "", o.pay_url);
+    }
+  }
+  check();
+})();
+</script>
 </body>
 </html>

@@ -281,6 +281,7 @@
     const st = await api("stats");
     view.data.stats = st;
     $("s-price").textContent = price4(st.price);
+    setRate(st.price);
     document.title = `${price4(st.price)} ₽ — Ириска / RUB · Fyrys`;
     $("s-mcap").textContent = short(st.mcap) + " ₽";
     $("s-supply").textContent = short(st.supply) + " 🍬";
@@ -306,9 +307,16 @@
     setBar100("b-vol", d.buy_volume, d.sell_volume);
     setBar100("b-traders", d.buyers, d.sellers);
   }
+  // Обмен на fyrys coin — по курсу ириски: 1 ₽ = coins_per_rub монет (цена 2 ₽ → 200 за 1 🍬)
+  function setRate(price) {
+    if (!view.coinsPerRub || !price) return;
+    $("s-rate").textContent = f2.format(Number(price) * view.coinsPerRub);
+  }
   async function refreshState() {
     const st = await api("state");
-    $("s-rate").textContent = f0.format(Number(st.exchange_rate_fyrys || 100));
+    view.coinsPerRub = Number(st.coins_per_rub) || 0;   // старый бот: твёрдый курс exchange_rate_fyrys
+    if (view.coinsPerRub) setRate(view.data.stats ? view.data.stats.price : st.price);
+    else $("s-rate").textContent = f0.format(Number(st.exchange_rate_fyrys || 100));
     if (st.disclaimer) $("disclaimer").textContent = st.disclaimer;
     if (!view.data.stats) {
       $("s-price").textContent = price4(st.price);

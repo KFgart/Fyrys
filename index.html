@@ -3,92 +3,147 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fyrys — ириски для бота в MAX</title>
-<meta name="description" content="Покупка игровой валюты «ириски» для чат-бота Fyrys в мессенджере MAX">
-<style>
-:root{--ink:#1d2330;--muted:#5b6473;--line:#e3e6ec;--accent:#e2557a;--bg:#fbfaf8}
-*{box-sizing:border-box}
-body{margin:0;font:16px/1.55 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
-main{max-width:760px;margin:0 auto;padding:24px 18px 48px}
-header{border-bottom:1px solid var(--line);margin-bottom:8px;padding-bottom:16px}
-h1{font-size:28px;line-height:1.2;margin:8px 0 6px}
-h2{font-size:20px;margin:32px 0 8px}
-h3{font-size:17px;margin:20px 0 6px}
-p,li{margin:6px 0}
-ul,ol{padding-left:22px}
-.lead{color:var(--muted);margin:0}
-nav a{margin-right:14px;display:inline-block;white-space:nowrap}
-a{color:var(--accent)}
-table{border-collapse:collapse;width:100%;margin:8px 0}
-td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
-th{color:var(--muted);font-weight:600;width:42%}
-.note{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}
-footer{border-top:1px solid var(--line);margin-top:40px;padding-top:14px;color:var(--muted);font-size:14px}
-</style>
+<title>Купить ириски — игровая валюта бота Fyrys в MAX</title>
+<meta name="description" content="Магазин игровой валюты бота Fyrys для мессенджера MAX: пакеты ирисок, цены, оплата через ЮKassa, условия возврата и контакты.">
+<link rel="icon" href="kurs/img/favicon.png">
+<link rel="stylesheet" href="shop.css">
 </head>
 <body>
-<main>
 
-<header>
-<h1>Fyrys — ириски для бота в MAX</h1>
-<p class="lead">Fyrys — чат-бот для мессенджера MAX: модерация чатов, игры и игровая экономика. Здесь описано, что можно купить в боте, сколько это стоит и как вернуть деньги.</p>
-<nav><a href="kurs/">📈 Курс</a><a href="#tovar">Что продаётся</a><a href="#cena">Стоимость</a><a href="#kupit">Как купить</a><a href="#vozvrat">Возврат</a><a href="#kontakty">Контакты</a><a href="#rekvizity">Реквизиты</a></nav>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html"><img src="kurs/img/logo.png" alt="">Fyrys</a>
+    <nav>
+      <a href="#kupit">Купить</a>
+      <a href="#poluchenie">Как получить</a>
+      <a href="#cena">Стоимость</a>
+      <a href="#vozvrat">Возврат</a>
+      <a href="#kontakty">Контакты</a>
+      <a href="kurs/">📈 Курс</a>
+    </nav>
+  </div>
 </header>
 
-<h2 id="tovar">Что продаётся</h2>
-<p><b>Ириски 🍬</b> — игровая валюта бота Fyrys. Ириски тратятся внутри бота: в мини-играх (дуэли, кубики), на аукционах и в розыгрышах в чатах. Их можно обменять на другие игровые единицы бота или передать другому игроку.</p>
-<div class="note">
-<p>Ириски — не деньги, не электронные деньги, не цифровая валюта и не ценная бумага. Обменять ириски на настоящие деньги нельзя: бот их не выкупает. Покупка ирисок — оплата развлечения, а не вложение средств.</p>
-</div>
-<p>Товар цифровой: ириски зачисляются на баланс в боте, физической доставки нет.</p>
+<main>
 
-<h2 id="cena">Стоимость</h2>
-<table>
-<tr><th>Цена 1 ириски</th><td>Показывается в боте и на странице <a href="kurs/">«Курс ирисок»</a>. Меняется в зависимости от спроса: растёт, когда ириски покупают, и снижается, когда их тратят или обменивают на другие игровые единицы. Стартовая цена — 1 ₽.</td></tr>
-<tr><th>Пакеты</th><td>10, 50, 100, 500, 1 000, 5 000, 10 000 ирисок или своё количество</td></tr>
-<tr><th>Сумма одного заказа</th><td>от 10 ₽ до 15 000 ₽</td></tr>
-<tr><th>Пример</th><td>При цене 1,00 ₽ пакет из 100 ирисок стоит около 100 ₽</td></tr>
-<tr><th>Итоговая сумма</th><td>До оплаты бот показывает количество ирисок и точную сумму к оплате. Сумма фиксируется на 10 минут и не меняется, даже если цена за это время изменилась.</td></tr>
-</table>
+<section class="hero">
+  <div>
+    <p class="kicker">Игровая валюта бота Fyrys в MAX</p>
+    <h1>Ириски 🍬</h1>
+    <p>Fyrys — чат-бот для мессенджера MAX: модерация чатов, игры и игровая экономика. Ириски тратятся внутри бота: в мини-играх (дуэли, кубики), на аукционах и в розыгрышах в чатах. Их можно обменять на другие игровые единицы бота или передать другому игроку.</p>
+    <p class="price-line">Цена сейчас: <b data-price>—</b> ₽ за 1 🍬</p>
+    <a class="btn primary big" href="#kupit">Купить ириски</a>
+  </div>
+  <img src="kurs/img/banner.jpg" width="960" height="567" alt="Fyrys — чат-менеджер в MAX">
+</section>
 
-<h2 id="kupit">Как купить</h2>
-<ol>
-<li>Откройте бота в MAX: <a href="https://max.ru/se13601639_1_bot">max.ru/se13601639_1_bot</a>.</li>
-<li>Напишите боту в личные сообщения «ириски».</li>
-<li>Выберите пакет и нажмите «Оплатить».</li>
-<li>Оплатите заказ на странице платёжного сервиса Robokassa. Данные банковской карты вводятся только на этой странице, бот их не получает.</li>
-<li>Ириски зачисляются на баланс автоматически, обычно в течение минуты. Бот пришлёт сообщение о зачислении.</li>
-</ol>
-<p>Покупая ириски, вы принимаете условия <a href="oferta.html">публичной оферты</a>.</p>
+<section id="kupit" class="card buy">
+  <h2>Купить ириски</h2>
+  <p class="notice" id="shop-off" hidden></p>
 
-<h2 id="vozvrat">Возврат и отказ от покупки</h2>
-<ul>
-<li>Оплата прошла, а ириски не пришли в течение 24 часов — зачислим их или вернём деньги, на ваш выбор.</li>
-<li>В течение 14 дней после оплаты можно отказаться от покупки: вернём деньги за ириски этого заказа, которые ещё не потрачены и не переданы.</li>
-<li>Деньги возвращаются тем же способом, которым была оплата.</li>
-</ul>
-<p>Подробно — в разделе 7 <a href="oferta.html#vozvrat">оферты</a>.</p>
+  <div class="step">
+    <h3>1. Кому зачислить</h3>
+    <div id="who-link" class="who" hidden>
+      <span>✓ Ириски получит <b id="who-name"></b> (ID <span id="who-id"></span>) — по личной ссылке из бота.</span>
+      <button type="button" class="link-btn" id="who-change">Другой получатель</button>
+    </div>
+    <div id="who-manual">
+      <label class="field">ID в MAX
+        <input type="text" id="uid" inputmode="numeric" autocomplete="off" placeholder="например, 123456789">
+      </label>
+      <p class="check" id="who-check"></p>
+      <label class="confirm" id="unknown-box" hidden><input type="checkbox" id="unknown-ok"> ID верный — зачислить ириски на него</label>
+      <p class="hint">Свой ID покажет бот: напишите ему «ид». Проще всего открыть в боте «ириски» → «🌐 Купить на сайте» — получатель подставится сам.</p>
+    </div>
+  </div>
 
-<h2 id="kontakty">Контакты</h2>
-<table>
-<tr><th>E-mail</th><td><a href="mailto:leonid.gart8@gmail.com">leonid.gart8@gmail.com</a></td></tr>
-<tr><th>Бот в MAX</th><td><a href="https://max.ru/se13601639_1_bot">max.ru/se13601639_1_bot</a></td></tr>
-<tr><th>Время ответа</th><td>до 2 рабочих дней</td></tr>
-</table>
+  <div class="step">
+    <h3>2. Сколько ирисок</h3>
+    <div class="packs" id="packs"></div>
+    <label class="custom">Своё количество <input type="number" id="qty" min="1" step="1" inputmode="numeric"> 🍬</label>
+    <p class="err" id="qty-err"></p>
+    <p class="hint" id="limits"></p>
+  </div>
 
-<h2 id="rekvizity">Реквизиты</h2>
-<table>
-<tr><th>Исполнитель</th><td>Гарт Леонид Александрович</td></tr>
-<tr><th>Статус</th><td>Плательщик налога на профессиональный доход (самозанятый)</td></tr>
-<tr><th>ИНН</th><td>741855757620</td></tr>
-<tr><th>E-mail</th><td><a href="mailto:leonid.gart8@gmail.com">leonid.gart8@gmail.com</a></td></tr>
-</table>
+  <div class="step">
+    <h3>3. E-mail для чека</h3>
+    <label class="field"><input type="email" id="email" autocomplete="email" placeholder="name@example.ru"></label>
+    <p class="hint">На эту почту придёт чек об оплате. Для рассылок она не используется.</p>
+  </div>
+
+  <label class="confirm"><input type="checkbox" id="agree"> <span>Принимаю условия <a href="oferta.html">публичной оферты</a> и даю согласие на обработку персональных данных в соответствии с <a href="privacy.html">политикой</a>.</span></label>
+
+  <div class="total">
+    <div class="sum">К оплате<b id="sum">—</b><span id="sum-qty"></span></div>
+    <button type="button" class="btn primary big" id="pay" disabled>Оплатить</button>
+  </div>
+  <p class="err" id="err" hidden></p>
+  <p><a class="btn" id="continue" hidden>Продолжить оплату заказа</a></p>
+  <p class="hint">Оплата проходит на защищённой странице платёжного сервиса ЮKassa: банковская карта и другие способы, которые там доступны. Данные карты вводятся только на странице ЮKassa, мы их не получаем. Сумма заказа фиксируется на 10 минут.</p>
+</section>
+
+<section id="poluchenie">
+  <h2>Как получить ириски</h2>
+  <ol class="steps-list">
+    <li>Укажите получателя, выберите пакет и введите e-mail для чека.</li>
+    <li>Нажмите «Оплатить» и оплатите заказ на странице ЮKassa.</li>
+    <li>Ириски зачисляются на баланс получателя в боте автоматически, обычно в течение минуты после оплаты. Бот пришлёт сообщение о зачислении, а страница заказа покажет «Оплата прошла».</li>
+    <li>Чек об оплате придёт на указанный e-mail.</li>
+  </ol>
+  <p>Товар цифровой: физической доставки нет. Посмотреть баланс — в боте: <a data-bot href="https://max.ru/se13601639_1_bot">max.ru/se13601639_1_bot</a>, команда «ириски». Вместе с ирисками начисляются очки доната 🍩 — по одному за каждую купленную ириску.</p>
+  <p>Ириски можно купить и прямо в боте: напишите ему «ириски» в личные сообщения. В боте оплата проходит через платёжный сервис Robokassa.</p>
+</section>
+
+<section id="cena">
+  <h2>Стоимость</h2>
+  <table>
+    <tr><th>Цена 1 ириски</th><td><b data-price>—</b> ₽ сейчас. Цена меняется в зависимости от спроса внутри бота: растёт, когда ириски покупают, и снижается, когда их тратят или обменивают на другие игровые единицы. Текущая цена и график — на странице <a href="kurs/">«Курс ирисок»</a>.</td></tr>
+    <tr><th>Пакеты</th><td>10, 50, 100, 500, 1 000, 5 000, 10 000 ирисок или своё количество. Сумма за каждый пакет показана в форме покупки.</td></tr>
+    <tr><th>Сумма одного заказа</th><td>от 10 ₽ до 15 000 ₽</td></tr>
+    <tr><th>Итоговая сумма</th><td>Показывается до оплаты и фиксируется на 10 минут: она не изменится, даже если цена за это время поменялась.</td></tr>
+  </table>
+  <div class="note">
+    <p>Ириски — не деньги, не электронные деньги, не цифровая валюта и не ценная бумага. Обменять ириски на настоящие деньги нельзя: бот их не выкупает. Покупка ирисок — оплата развлечения, а не вложение средств.</p>
+  </div>
+</section>
+
+<section id="vozvrat">
+  <h2>Возврат и отказ от покупки</h2>
+  <ul>
+    <li>Оплата прошла, а ириски не пришли в течение 24 часов — зачислим их или вернём деньги, на ваш выбор.</li>
+    <li>В течение 14 дней после оплаты можно отказаться от покупки: вернём деньги за ириски этого заказа, которые ещё не потрачены и не переданы.</li>
+    <li>Деньги возвращаются тем же способом, которым была оплата.</li>
+  </ul>
+  <p>Чтобы вернуть деньги, напишите на <a href="mailto:leonid.gart8@gmail.com">leonid.gart8@gmail.com</a>: дату и сумму оплаты, ID получателя в MAX и причину. Подробно — в разделе 7 <a href="oferta.html#vozvrat">оферты</a>.</p>
+</section>
+
+<section id="kontakty">
+  <h2>Контакты</h2>
+  <table>
+    <tr><th>E-mail</th><td><a href="mailto:leonid.gart8@gmail.com">leonid.gart8@gmail.com</a></td></tr>
+    <tr><th>Бот в MAX</th><td><a data-bot href="https://max.ru/se13601639_1_bot">max.ru/se13601639_1_bot</a></td></tr>
+    <tr><th>Время ответа</th><td>до 2 рабочих дней</td></tr>
+  </table>
+</section>
+
+<section id="rekvizity">
+  <h2>Реквизиты</h2>
+  <table>
+    <tr><th>Исполнитель</th><td>Гарт Леонид Александрович</td></tr>
+    <tr><th>Статус</th><td>Плательщик налога на профессиональный доход (самозанятый)</td></tr>
+    <tr><th>ИНН</th><td>741855757620</td></tr>
+    <tr><th>E-mail</th><td><a href="mailto:leonid.gart8@gmail.com">leonid.gart8@gmail.com</a></td></tr>
+  </table>
+</section>
 
 <footer>
-<p>Исполнитель: Гарт Леонид Александрович, плательщик налога на профессиональный доход (самозанятый), ИНН 741855757620.<br>
-Связь: <a href="mailto:leonid.gart8@gmail.com">leonid.gart8@gmail.com</a></p>
-<p><a href="index.html">Магазин</a> · <a href="oferta.html">Публичная оферта и возврат</a></p>
+  <p>Исполнитель: Гарт Леонид Александрович, плательщик налога на профессиональный доход (самозанятый), ИНН 741855757620.<br>
+  Связь: <a href="mailto:leonid.gart8@gmail.com">leonid.gart8@gmail.com</a></p>
+  <p><a href="index.html">Магазин</a> · <a href="oferta.html">Публичная оферта и возврат</a> · <a href="privacy.html">Политика обработки персональных данных</a> · <a href="kurs/">Курс ирисок</a></p>
 </footer>
 </main>
+
+<script src="kurs/config.js"></script>
+<script src="shop.js"></script>
 </body>
 </html>
