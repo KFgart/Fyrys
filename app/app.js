@@ -215,8 +215,14 @@
     rights.textContent = "";
     const open = d.commands.filter((c) => c.mine).length;
     rights.append(el("li", null, `✅ Вам доступно команд: ${open} из ${d.commands.length}`));
+    const delegated = d.commands.filter((c) => c.can_set).length;
     rights.append(el("li", null, d.can_edit ? "✏️ Вы можете менять доступ команд в этом чате"
-      : `👁 Только просмотр — менять доступ команд можно с ${d.edit_rank} ранга`));
+      : delegated ? `✏️ Вам доверено менять доступ к командам: ${delegated} (остальные — с ${d.edit_rank} ранга)`
+        : `👁 Только просмотр — менять доступ команд можно с ${d.edit_rank} ранга`));
+    const protectedN = d.commands.filter((c) => c.editor && c.editor > d.rank).length;
+    if (d.can_edit && protectedN) rights.append(el("li", "muted", `🔒 Защищено старшим рангом: ${protectedN} — их доступ вы не меняете`));
+    $("ed-mode-box").hidden = !d.can_editors;
+    if (!d.can_editors) { state.editorMode = false; $("ed-mode").checked = false; }
     if (d.can_edit) {
       rights.append(el("li", null, d.can_silent
         ? "🔕 Можно менять тихо, без сообщения в чат"
@@ -238,6 +244,7 @@
 
   // ---------- Справка «?»: нажали — под пунктом раскрывается пояснение, ещё раз — скрывается ----------
   const HELP = {
+    editors: "Режим «Кто меняет доступ»: у каждой команды выбираете, с какого ранга можно менять её доступ. «Как обычно» — с 5 ранга, как раньше.\n\nНапример, поставьте «бан» → «с 6 ранга», чтобы 5 ранг не включил его обратно. Или «дуэль» → «с 3 ранга», чтобы её доступ мог настраивать младший модератор. Младший редактор (ниже 5 ранга) ставит доступ не выше своего ранга и не выключает команду.\n\nНазначать редакторов может создатель (настройка «редактор дк»). Нельзя назначить ранг выше своего и менять пункт, который защищён рангом выше вашего. Команды в чате: «редактор дк бан 6», «редактор дк бан сброс», «редакторы дк» — список.",
     access: "С какого ранга работает команда в этом чате. «Всем» — любой участник; «С N ранга» — модераторы этого ранга и выше; «Выключена» — никто, даже создатель; «По умолч.» — стандартное значение бота. ✓ — команда доступна вам. «Лично открыта/закрыта» — личный доступ (ЛДК): он важнее ранга. Менять доступ можно с 5 ранга.",
     logs: "ДК — кто и что менял в доступе команд, фильтрах и наказаниях (с 5 ранга, как «лог дк»). Баны, муты, кики — журнал наказаний: кому, кто, за что и до какого времени, вместе с разбанами и размутами. Видно с 1 ранга (настройка «логи наказаний»). Журнал ведётся с обновления бота, более ранних наказаний в нём нет.",
     flt: "Фильтры удаляют сообщения-нарушения и наказывают нарушителя. Модераторов (ранг 1 и выше) фильтры не трогают. Менять фильтры и наказания можно с 4 ранга (настройка «унб»). Каждое изменение бот пишет в чат и в «лог дк».",
@@ -897,9 +904,21 @@
   function rankOptions(c) {
     const opts = [];
     const min = (c.key === "ban" || c.key === "mute") ? 1 : 0;     // как у «дк»: бан и мут — не ниже 1 ранга
-    for (let v = min; v <= 6; v++) opts.push([String(v), v === 0 ? "Всем" : "С " + v + " ранга"]);
-    opts.push(["7", "Выключена"]);
-    opts.push(["default", "По умолч.: " + rankText(c.default).toLowerCase()]);
+    const my = state.chat ? state.chat.rank : 6;
+    const top = my >= 5 ? 6 : my;                                   // младший редактор — не выше своего ранга
+    for (let v = min; v <= top; v++) opts.push([String(v), v === 0 ? "Всем" : "С " + v + " ранга"]);
+    if (my >= 5) opts.push(["7", "Выключена"]);
+    if (my >= 5 || c.default <= my) opts.push(["default", "По умолч.: " + rankText(c.default).toLowerCase()]);
+    if (!opts.some(([v]) => v === (c.custom ? String(c.rank) : "default"))) {
+      opts.push([c.custom ? String(c.rank) : "default", (c.custom ? rankText(c.rank) : "По умолч.") + " (сейчас)"]);
+    }
+    return opts;
+  }
+  function editorOptions(c) {
+    const my = state.chat ? state.chat.rank : 6;
+    const opts = [["default", "Меняют: как обычно (с 5)"]];
+    for (let v = 1; v <= Math.min(6, my); v++) opts.push([String(v), `Меняют: с ${v} ранга`]);
+    if (c.editor && c.editor > my) opts.push([String(c.editor), `Меняют: с ${c.editor} ранга`]);
     return opts;
   }
   function cmdRow(c) {
@@ -911,11 +930,21 @@
     txt.append(name);
     let sub = `№ ${c.n} · ` + (c.rank > 6 ? "выключена" : c.rank === 0 ? "доступна всем" : `с ${c.rank} ранга`);
     if (!c.custom) sub += " (по умолчанию)";
+    if (c.editor) sub += ` · ✏️ меняют с ${c.editor}`;
     const s = el("span", null, sub);
     if (c.ldk) s.append(el("span", "ldk", c.ldk === "open" ? "лично открыта" : "лично закрыта"));
     txt.append(s);
     row.append(txt);
-    if (d.can_edit) {
+    if (state.editorMode && d.can_editors) {
+      // режим «Кто меняет доступ»: ранг редактора этого пункта ДК
+      const sel = el("select");
+      sel.setAttribute("aria-label", "Кто меняет доступ к «" + c.name + "»");
+      editorOptions(c).forEach(([v, label]) => { const o = el("option", null, label); o.value = v; sel.append(o); });
+      sel.value = c.editor ? String(c.editor) : "default";
+      sel.disabled = c.key === "ix_dk_editors" || (c.editor || 5) > d.rank;
+      sel.addEventListener("change", () => saveEditor(c, sel, row));
+      row.append(sel);
+    } else if (c.can_set) {
       const sel = el("select");
       sel.setAttribute("aria-label", "Доступ к команде «" + c.name + "»");
       rankOptions(c).forEach(([v, label]) => { const o = el("option", null, label); o.value = v; sel.append(o); });
@@ -944,6 +973,21 @@
       shown++;
     });
     $("count").textContent = `Показано ${shown} из ${d.commands.length}`;
+  }
+  async function saveEditor(c, sel, row) {
+    const d = state.chat;
+    const silent = d.can_silent && $("silent").checked;
+    row.classList.add("saving");
+    sel.disabled = true;
+    try {
+      const r = await call("dk_editor", { chat: d.chat.id, key: c.key, value: sel.value === "default" ? "default" : Number(sel.value), silent });
+      c.editor = r.editor;
+      c.can_set = r.can_set;
+      toast(r.notified ? "Сохранено — бот напишет об этом в чат" : "Сохранено");
+    } catch (e) {
+      toast(e.message, true);
+    }
+    row.replaceWith(cmdRow(c));
   }
   async function save(c, sel, row) {
     const d = state.chat;
@@ -1866,6 +1910,8 @@
     });
     document.querySelectorAll("#n-sections button").forEach((b) => b.addEventListener("click", () => setNetSection(b.dataset.ns)));
     $("q").addEventListener("input", renderCmds);
+    $("ed-mode").addEventListener("change", () => { state.editorMode = $("ed-mode").checked; renderCmds(); });
+    $("ed-mode-box").querySelector("span").append(" ", qBtn("editors", () => $("ed-mode-box")));
     $("silent-box").querySelector("span:last-child").append(" ", qBtn("silent", () => $("silent-box")));
     document.querySelector('label[for="silent-rank"]').append(" ", qBtn("silentRank", () => document.querySelector('label[for="silent-rank"]')));
     document.querySelectorAll("#sections button").forEach((b) => b.addEventListener("click", () => setSection(b.dataset.sec)));
