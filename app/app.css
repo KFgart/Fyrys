@@ -30,8 +30,14 @@ button, input, select { font: inherit; color: inherit; }
 h1 { font-size: 20px; margin: 0 0 6px; line-height: 1.25; word-break: break-word; }
 
 /* ---------- Шапка ---------- */
-.bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 14px;
-  padding-top: max(10px, env(safe-area-inset-top)); background: var(--card); border-bottom: 1px solid var(--line); }
+.bar { position: sticky; top: 0; z-index: 5; padding: 8px 14px 8px; padding-top: max(8px, env(safe-area-inset-top));
+  background: var(--card); border-bottom: 1px solid var(--line); }
+.bar-row { display: flex; align-items: center; gap: 10px; max-width: 760px; margin: 0 auto; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 8px auto 0; max-width: 760px;
+  background: var(--bg); border-radius: 11px; padding: 3px; }
+.tabs button { border: 0; background: none; padding: 7px 4px; border-radius: 8px; cursor: pointer; font-weight: 700;
+  color: var(--muted); font-size: 13.5px; white-space: nowrap; }
+.tabs button[aria-pressed="true"] { background: var(--card); color: var(--accent); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
 .logo { width: 32px; height: 32px; object-fit: contain; background: #1d2330; border-radius: 9px; padding: 4px; flex: none; }
 .bar-title { display: flex; flex-direction: column; min-width: 0; }
 .bar-title b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -77,7 +83,7 @@ main { max-width: 760px; margin: 0 auto; padding: 12px 12px 40px; }
 select, input[type="search"] { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px;
   background: var(--card); }
 
-.filters { position: sticky; top: 55px; z-index: 4; background: var(--bg); padding: 4px 0 8px; display: flex;
+.filters { position: sticky; top: var(--head-h, 100px); z-index: 4; background: var(--bg); padding: 4px 0 8px; display: flex;
   flex-direction: column; gap: 8px; }
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--card); border: 1px solid var(--line);
   border-radius: 11px; padding: 3px; gap: 3px; }
@@ -107,3 +113,11 @@ select, input[type="search"] { width: 100%; padding: 9px 11px; border: 1px solid
   background: #1f2633; color: #fff; padding: 10px 16px; border-radius: 12px; z-index: 20; font-weight: 600;
   box-shadow: 0 6px 24px rgba(0, 0, 0, .3); max-width: calc(100% - 28px); text-align: center; }
 .toast.bad { background: var(--bad); }
+
+/* ---------- Курс и Furs AI ---------- */
+main.full { max-width: none; padding: 0; }
+.kurs-frame { display: block; width: 100%; height: calc(100dvh - var(--head-h, 100px)); border: 0; background: #0b0e13; }
+.ai { padding: 40px 20px; }
+.ai-icon { font-size: 54px; line-height: 1; margin-bottom: 10px; }
+.soon { display: inline-block; margin: 4px 0 12px; padding: 4px 12px; border-radius: 20px; background: var(--accent-soft);
+  color: var(--accent); font-weight: 700; }

@@ -10,10 +10,17 @@
 <script src="https://st.max.ru/js/max-web-app.js"></script>
 </head>
 <body>
-<header class="bar">
-  <button type="button" class="back" id="back" hidden aria-label="Назад">‹</button>
-  <img src="../kurs/img/logo.png" alt="" class="logo">
-  <div class="bar-title"><b id="bar-title">Панель администратора</b><span id="bar-sub" class="muted"></span></div>
+<header class="bar" id="head">
+  <div class="bar-row">
+    <button type="button" class="back" id="back" hidden aria-label="Назад">‹</button>
+    <img src="../kurs/img/logo.png" alt="" class="logo">
+    <div class="bar-title"><b id="bar-title">Панель администратора</b><span id="bar-sub" class="muted"></span></div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Разделы">
+    <button type="button" data-tab="panel" aria-pressed="true">🛠 Панель</button>
+    <button type="button" data-tab="kurs" aria-pressed="false">📈 Курс</button>
+    <button type="button" data-tab="ai" aria-pressed="false">🤖 Furs AI</button>
+  </nav>
 </header>
 
 <main id="main">
@@ -64,6 +71,19 @@
       <p class="muted small" id="count"></p>
     </div>
     <div id="cmds" class="list cmds"></div>
+  </section>
+
+  <!-- Курс ириски: страница курса внутри панели -->
+  <section id="v-kurs" class="view" hidden></section>
+
+  <!-- Furs AI -->
+  <section id="v-ai" class="view" hidden>
+    <div class="card center ai">
+      <div class="ai-icon">🤖</div>
+      <h1>Furs AI</h1>
+      <p class="soon">В разработке</p>
+      <p class="muted">Скоро здесь появится ИИ-помощник бота Fyrys. Следите за новостями в боте.</p>
+    </div>
   </section>
 </main>
 

@@ -103,7 +103,10 @@
 
   // ---------- Экраны ----------
   function show(view) {
-    ["login", "chats", "chat"].forEach((v) => { $("v-" + v).hidden = v !== view; });
+    ["login", "chats", "chat", "kurs", "ai"].forEach((v) => { $("v-" + v).hidden = v !== view; });
+    $("main").classList.toggle("full", view === "kurs");
+    const tab = view === "kurs" || view === "ai" ? view : "panel";
+    document.querySelectorAll("#tabs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
     const inChat = view === "chat";
     $("back").hidden = !inChat;
     if (WA && WA.BackButton) {
@@ -250,16 +253,52 @@
     row.replaceWith(fresh);
   }
 
+  // ---------- Курс и Furs AI ----------
+  function openKurs() {
+    setBar("Курс ириски", "Ириска / RUB");
+    show("kurs");
+    const box = $("v-kurs");
+    if (!box.firstChild) {          // страница курса грузится один раз и дальше живёт в фоне
+      const f = el("iframe", "kurs-frame");
+      f.src = "../kurs/?embed=1";
+      f.title = "Курс ириски";
+      box.append(f);
+    }
+  }
+  function openAi() {
+    setBar("Furs AI", "В разработке");
+    show("ai");
+  }
+
   // ---------- Запуск ----------
-  function route() {
+  let loginWait = null;
+  async function ensureLogin() {
+    if (state.session) return true;
+    if (!loginWait) loginWait = login().finally(() => { loginWait = null; });
+    return loginWait;
+  }
+  async function route() {
+    const h = location.hash;
+    if (h === "#kurs") return openKurs();
+    if (h === "#ai") return openAi();
+    if (!(await ensureLogin())) return;          // экран входа уже показан
     const m = /^#c=(-?\d{1,19})$/.exec(location.hash);
-    if (m) openChat(m[1]); else openChats();
+    if (m) openChat(m[1]); else if (location.hash !== "#kurs" && location.hash !== "#ai") openChats();
+  }
+  function headHeight() {
+    document.documentElement.style.setProperty("--head-h", $("head").offsetHeight + "px");
   }
   async function start() {
     if (WA) {
       try { if (WA.ready) WA.ready(); } catch (e) { /* нет в этой версии */ }
       try { if (WA.BackButton) WA.BackButton.onClick(() => history.back()); } catch (e) { /* нет в этой версии */ }
     }
+    document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => {
+      const want = b.dataset.tab === "panel" ? "" : "#" + b.dataset.tab;
+      if (location.hash !== want) location.hash = want; else route();
+    }));
+    headHeight();
+    window.addEventListener("resize", headHeight);
     $("back").addEventListener("click", () => {
       if (history.length > 1) history.back(); else location.hash = "";
     });
@@ -295,7 +334,6 @@
     const saved = sess.get();
     const hasLink = new URLSearchParams(window.location.search).get("t");
     if (saved && saved.s && !hasLink) state.session = saved;
-    else if (!(await login())) return;
     route();
   }
   start();

@@ -204,3 +204,6 @@ table.grid { width: 100%; border-collapse: collapse; font-variant-numeric: tabul
   .seg button { padding: 6px 7px; }
   .grid th, .grid td { padding: 8px 7px; font-size: 13px; }
 }
+
+/* ---------- Внутри панели администратора (?embed=1) ---------- */
+.embed .top { display: none; }

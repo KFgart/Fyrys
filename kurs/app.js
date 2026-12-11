@@ -7,6 +7,8 @@
   const LC = window.LightweightCharts;
   const cfg = window.FYRYS || {};
   const params = new URLSearchParams(location.search);
+  // Внутри панели администратора (вкладка «Курс») своя шапка не нужна: у панели есть своя
+  if (params.get("embed") === "1") document.documentElement.classList.add("embed");
   const API = (params.get("api") || cfg.apiBase || "").trim().replace(/\/+$/, "");
   const BOT = cfg.botUrl || "";
 
