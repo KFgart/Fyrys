@@ -58,6 +58,14 @@
     try {
       return await api(op, body);
     } catch (e) {
+      if (e.data && e.data.need_sub && op !== "login") {
+        // подписку на канал проверяют и в уже открытой панели: отписался — экран «Подпишитесь»
+        sess.clear();
+        state.session = null;
+        state.loginError = e.message;
+        state.loginSub = e.data;
+        showLogin(e.message, true, e.data);
+      }
       if (e.relogin && op !== "login") {
         sess.clear();
         state.session = null;
@@ -128,7 +136,9 @@
   function show(view) {
     ["login", "chats", "chat", "nets", "net", "post", "kurs", "ai"].forEach((v) => { $("v-" + v).hidden = v !== view; });
     $("main").classList.toggle("full", view === "kurs");
-    const tab = view === "kurs" || view === "ai" ? view : "panel";
+    // экран входа/подписки на вкладке «Курс» или «Furs AI» — подсвечиваем ту вкладку, которую открыли
+    const want = view === "login" ? (/^#(kurs|ai)$/.exec(location.hash) || [])[1] : null;
+    const tab = view === "kurs" || view === "ai" ? view : (want || "panel");
     document.querySelectorAll("#tabs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
     const inChat = view === "chat" || view === "nets" || view === "net" || view === "post";
     $("back").hidden = !inChat;
@@ -1712,7 +1722,7 @@
         c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
         let q = 0.85, data = c.toDataURL("image/jpeg", q);
-        while (data.length > 2.5e6 && q > 0.4) { q -= 0.15; data = c.toDataURL("image/jpeg", q); }
+        while (data.length > 1.5e6 && q > 0.3) { q -= 0.1; data = c.toDataURL("image/jpeg", q); }   // запрос до 2 МБ (Caddy)
         const tk = Math.min(1, 200 / Math.max(img.width, img.height));        // миниатюра — для черновика
         const t = document.createElement("canvas");
         t.width = Math.max(1, Math.round(img.width * tk)); t.height = Math.max(1, Math.round(img.height * tk));
@@ -1874,8 +1884,15 @@
     if (!loginWait) loginWait = login(quiet).finally(() => { loginWait = null; });
     return loginWait;
   }
+  // Открыто в MAX (мини-приложение): без входа — а значит, и без подписки на канал — не открывается ни одна
+  // вкладка. На сайте в браузере «Курс» и «Furs AI» открыты всем.
+  const inMax = () => !!(WA && (WA.initData || state.launchFragment));
   async function route() {
     const h = location.hash;
+    if ((h === "#kurs" || h === "#ai") && inMax() && !(await ensureLogin())) {
+      showLogin(state.loginError || "Не удалось войти.", true, state.loginSub);
+      return;
+    }
     if (h === "#kurs") return openKurs();
     if (h === "#ai") return openAi();
     if (!(await ensureLogin())) {
@@ -2023,7 +2040,8 @@
     const saved = sess.get();
     const hasLink = new URLSearchParams(window.location.search).get("t");
     const who = WA && WA.initDataUnsafe && WA.initDataUnsafe.user && String(WA.initDataUnsafe.user.id || "");
-    if (saved && saved.s && !hasLink && (!who || !saved.user || saved.user.id === who)) state.session = saved;
+    // в MAX входим заново при каждом открытии: так проверяется подписка на канал (сохранённую сессию не берём)
+    if (saved && saved.s && !hasLink && !inMax() && (!who || !saved.user || saved.user.id === who)) state.session = saved;
     // Открыли сразу «Курс» или «Furs AI» — входим в фоне: на странице курса будут баланс и результат покупок
     if (!state.session && /^#(kurs|ai)$/.test(location.hash)) ensureLogin(true);
     route();

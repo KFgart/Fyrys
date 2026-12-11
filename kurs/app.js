@@ -16,6 +16,7 @@
   const TF = {
     "15s": { label: "15 сек", short: "15с", limit: 480, every: 3000, seconds: true },
     "1m": { label: "1 мин", short: "1м", limit: 720, every: 5000 },
+    "15m": { label: "15 мин", short: "15м", limit: 672, every: 10000 },
     "1h": { label: "1 час", short: "1ч", limit: 720, every: 30000 },
     "1d": { label: "24 часа", short: "Д", limit: 365, every: 60000, dateOnly: true },
     "1w": { label: "Неделя", short: "Нед", limit: 260, every: 60000, dateOnly: true },
@@ -39,7 +40,7 @@
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* приватный режим */ } },
   };
   const view = {
-    tf: TF[params.get("tf")] ? params.get("tf") : (TF[store.get("irk-tf")] ? store.get("irk-tf") : "1h"),
+    tf: TF[params.get("tf")] ? params.get("tf") : (TF[store.get("irk-tf2")] ? store.get("irk-tf2") : "15m"),
     style: (params.get("style") || store.get("irk-style", "candles")) === "line" ? "line" : "candles",
     tab: ["trades", "top", "holders"].includes(store.get("irk-tab")) ? store.get("irk-tab") : "trades",
     page: ["info", "both", "chart", "txns"].includes(store.get("irk-view")) ? store.get("irk-view") : "both",
@@ -504,9 +505,16 @@
 
   async function switchTf(tf) {
     view.tf = tf;
-    store.set("irk-tf", tf);
+    store.set("irk-tf2", tf);           // новый ключ: у всех по умолчанию «15 мин», даже если раньше выбирали другой
     markButtons();
-    try { await loadAll(); ok(); } catch (e) { fail(e); }
+    try {
+      await loadAll();
+      ok();
+    } catch (e) {
+      // «15 мин» ещё не выложены кэшем на VPS — показываем «1 час», чтобы график не был пустым
+      if (tf === "15m") { view.tf = "1h"; markButtons(); try { await loadAll(); ok(); } catch (e2) { fail(e2); } }
+      else fail(e);
+    }
     loop("candles", refreshCandles, () => TF[view.tf].every, ok);
   }
   function markButtons() {
@@ -585,7 +593,7 @@
     }
   });
 
-  loadAll().then(ok, fail).finally(() => loop("candles", refreshCandles, () => TF[view.tf].every, ok));
+  switchTf(view.tf);                   // первая загрузка (с запасным «1 час», если «15 мин» ещё нет в кэше)
   loop("stats", refreshStats, () => EVERY.stats, null, true);
   loop("state", refreshState, () => EVERY.state);
   refreshMe();
