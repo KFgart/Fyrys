@@ -58,6 +58,9 @@
           <option value="7">никому — всегда писать в чат</option>
         </select>
       </div>
+      <div id="post-box" class="post-box" hidden>
+        <button type="button" class="btn primary wide" id="post-btn">✍️ Написать пост</button>
+      </div>
     </div>
 
     <div class="filters">
@@ -140,6 +143,54 @@
       <div id="n-add" class="list"></div>
     </div>
     <p class="center"><button type="button" class="btn danger" id="n-delete" hidden>Удалить сетку</button></p>
+  </section>
+
+  <!-- Пост в канал -->
+  <section id="v-post" class="view" hidden>
+    <div class="card">
+      <div class="sec-head" id="post-head"><b id="post-title">Новый пост</b></div>
+      <div class="toolbar" id="post-tools">
+        <button type="button" data-md="b" aria-label="Жирный"><b>Ж</b></button>
+        <button type="button" data-md="i" aria-label="Курсив"><i>К</i></button>
+        <button type="button" data-md="s" aria-label="Зачёркнутый"><s>З</s></button>
+        <button type="button" data-md="link">🔗 Ссылка на текст</button>
+      </div>
+      <form class="inline" id="linkbar" hidden>
+        <input type="url" id="link-url" placeholder="https://…" autocomplete="off" aria-label="Ссылка">
+        <button type="submit" class="btn small">Вставить</button>
+      </form>
+      <textarea id="post-text" rows="7" maxlength="4000" placeholder="Текст поста. Выделите слово и нажмите «Ссылка», чтобы наложить на него ссылку."></textarea>
+      <p class="muted small" id="post-count"></p>
+    </div>
+    <div class="card">
+      <div class="sec-head" id="btns-head"><b>Кнопки под постом</b></div>
+      <div id="post-btns" class="list"></div>
+      <p><button type="button" class="btn small" id="btn-add">＋ Кнопка</button></p>
+    </div>
+    <div class="card">
+      <div class="sec-head" id="prev-head"><b>Как будет выглядеть</b></div>
+      <div class="post-preview" id="post-preview"></div>
+    </div>
+    <div class="card">
+      <div class="sec-head" id="when-head"><b>Когда отправить</b></div>
+      <div class="seg two" id="post-when" role="tablist">
+        <button type="button" data-w="now" aria-pressed="true">Сразу</button>
+        <button type="button" data-w="at" aria-pressed="false">Запланировать</button>
+      </div>
+      <div class="post-opts">
+        <label id="post-at-box" hidden>Дата и время (по часам вашего устройства)
+          <input type="datetime-local" id="post-at"></label>
+        <label>Повторять
+          <select id="post-repeat"></select></label>
+        <label class="check" id="post-del-box" hidden><input type="checkbox" id="post-del"> Удалять прошлый такой пост, когда выходит новый</label>
+        <label class="check"><input type="checkbox" id="post-silent"> Без звука (подписчикам без уведомления)</label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="post-send">Опубликовать</button>
+        <button type="button" class="btn" id="post-reset">Очистить</button>
+      </div>
+    </div>
+    <div id="post-list" class="list"></div>
   </section>
 
   <!-- Курс ириски: страница курса внутри панели -->

@@ -98,7 +98,7 @@
       sess.set(state.session);
       // открыли кнопкой «🛠 Открыть панель» из чата — сразу этот чат
       // (если человек уже не выбрал раздел сам: чат, «Курс» или «Furs AI»)
-      if (state.session.open && !/^#(c=-?\d{1,19}|nets|n=\d{1,9}|kurs|ai)$/.test(location.hash)) {
+      if (state.session.open && !/^#(c=-?\d{1,19}|p=-?\d{1,19}|nets|n=\d{1,9}|kurs|ai)$/.test(location.hash)) {
         history.replaceState(null, "", "#c=" + state.session.open);
       }
       notifyKurs();
@@ -117,11 +117,11 @@
 
   // ---------- Экраны ----------
   function show(view) {
-    ["login", "chats", "chat", "nets", "net", "kurs", "ai"].forEach((v) => { $("v-" + v).hidden = v !== view; });
+    ["login", "chats", "chat", "nets", "net", "post", "kurs", "ai"].forEach((v) => { $("v-" + v).hidden = v !== view; });
     $("main").classList.toggle("full", view === "kurs");
     const tab = view === "kurs" || view === "ai" ? view : "panel";
     document.querySelectorAll("#tabs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
-    const inChat = view === "chat" || view === "nets" || view === "net";
+    const inChat = view === "chat" || view === "nets" || view === "net" || view === "post";
     $("back").hidden = !inChat;
     if (WA && WA.BackButton) {
       try { if (inChat) WA.BackButton.show(); else WA.BackButton.hide(); } catch (e) { /* старая версия MAX */ }
@@ -227,6 +227,7 @@
     $("silent-box").hidden = !d.can_silent;
     $("silent").checked = d.can_silent && store.get("fyrys-panel-silent:" + d.chat.id) === "1";
     $("owner-box").hidden = !d.can_set_silent;
+    $("post-box").hidden = !d.can_post;
     $("silent-rank").value = String(d.silent_rank);
     renderCmds();
     const acc = $("sec-access");
@@ -256,6 +257,10 @@
     antispam: "Наказывает только тех, кто спамит (как команда «+антиспам»):\n• сообщения — не больше 20 в минуту от участника, лишние удаляются; за превышение — бан, если наказание за медленный режим раньше не задавали;\n• стикеры — не больше 5 подряд, за лишние — варн, если наказание раньше не задавали.\n\nУже настроенное строже антиспам не ослабляет, выключение возвращает прежние настройки. Модераторов это не касается.",
     antiraid: "Отдельная защита от рейда (как команда «+антирейд»). Если за минуту в чат войдёт столько человек, сколько указано (по умолчанию 10), на 10 минут каждому новичку применяется «Вход во время рейда» — стандартно мут на 10 минут (меняется ниже, в «Наказаниях за события»). Приветствия и награды за приглашения в это время не идут, создателю приходит сообщение в личку. Закончить рейд раньше — команда «-рейд».\n\nЕсли ждёте честный наплыв людей (например, купили рекламу чата), антирейд лучше не включать: от спамеров защитит антиспам, а обычных новичков никто не тронет.",
     ev_raid: "Что получает новичок, который вошёл во время рейда (нужен включённый «Антиспам и антирейд»). Стандартно — мут на 10 минут: в MAX это значит, что бот удаляет все его сообщения. Можно поставить кик или бан — тогда рейдеры сразу вылетят. Работает, только когда включён «Антирейд». Это триггер «рейд» («+триггер рейд»).",
+    postText: "Текст поста. Чтобы наложить ссылку на слово, выделите его и нажмите «🔗 Ссылка на текст» — подписчики увидят слово, а при нажатии откроется ссылка. «Ж» — жирный, «К» — курсив, «З» — зачёркнутый. Разметка — как в MAX: **жирный**, *курсив*, ~~зачёркнутый~~, [текст](ссылка). До 4000 символов.",
+    postBtns: "Кнопки-ссылки под постом: текст и адрес (https://…). До 12 кнопок, до 3 в одном ряду — отметьте «В один ряд с предыдущей». При нажатии кнопки у подписчика откроется ссылка.",
+    postWhen: "«Сразу» — пост выйдет сейчас. «Запланировать» — в указанное время (по часам вашего устройства).\n\n«Повторять» — бот будет снова публиковать этот пост через выбранный промежуток, пока вы его не остановите. «Удалять прошлый» — перед новым выпуском бот удалит предыдущий такой пост, чтобы в канале не копились одинаковые.\n\nЕсли бот был выключен и пропустил время, пост выйдет при включении один раз, без «догоняния». Три неудачи подряд (например, у бота отобрали права) останавливают повтор.\n\nДля постов бот должен быть админом канала с правом писать. Публиковать можно с 5 ранга (настройка «посты в канал»).",
+    posts: "Запланированные и повторяющиеся посты этого канала и последние отправленные. «Изменить» — открыть пост в редакторе: можно поменять текст, кнопки и расписание. «Остановить» — запланированный не выйдет, повтор прекратится. «Удалить из канала» — убрать последний выпуск поста из канала.",
     links: "Бот удаляет сообщения со ссылками, которые здесь запрещены. «Сайты» — обычные ссылки (example.com, https://…), «Теги-ссылки» — упоминания каналов и ботов через @. Модераторов (ранг 1 и выше) запрет не касается.\n\nБелый список: домен разрешает любые ссылки на этот сайт (youtube.com — и короткие youtu.be), ссылка или @имя — только её саму.\n\nНаказание за запрещённую ссылку настраивается ниже, в «Наказаниях за события». Запрет меняют по настройке «настройка ссылок» (с 4 ранга), белый список — по «унб».",
     guard: "Защита от админов, которые захотят «снести» чат: лимиты в сутки на каждого админа (баны с киками и варны) и автоматическое снятие прав за массовые исключения. По умолчанию лимиты — 15% участников чата. Создателя чата всё это не касается.",
     limBan: "Сколько человек один админ может забанить и кикнуть за сутки. Баны и кики считаются вместе, массовые чистки («кик неактив» и другие) — тоже, по числу исключённых. Исключения кнопками самого MAX бот тоже считает.\n\nЕсли число никто не задавал, лимит — 15% участников чата. Бот пересчитывает его раз в сутки, когда в полночь обнуляются счётчики. Создатель чата без лимита.\n\nСнизить лимит можно по настройке «лимит банов» (с 5 ранга), поднять выше нынешнего — только создатель. Иначе админ мог бы сначала поднять себе лимит, а потом «снести» чат.",
@@ -1238,6 +1243,268 @@
     }
   }
 
+  // ---------- Пост в канал ----------
+  const REPEATS = [[0, "Не повторять"], [3600, "Каждый час"], [7200, "Каждые 2 часа"], [10800, "Каждые 3 часа"],
+    [21600, "Каждые 6 часов"], [43200, "Каждые 12 часов"], [86400, "Раз в сутки"], [172800, "Раз в двое суток"],
+    [604800, "Раз в неделю"]];
+  const REPEAT_TEXT = Object.fromEntries(REPEATS.map(([v, t]) => [v, t.toLowerCase()]));
+  const fLocal = new Intl.DateTimeFormat("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const whenLocal = (t) => (t ? fLocal.format(new Date(Number(t) * 1000)).replace(",", "") : "");
+  state.post = { chat: null, id: null, when: "now", buttons: [] };
+
+  function postResetForm() {
+    const ps = state.post;
+    ps.id = null;
+    ps.when = "now";
+    ps.buttons = [];
+    $("post-text").value = "";
+    $("post-repeat").value = "0";
+    $("post-del").checked = false;
+    $("post-silent").checked = false;
+    const d = new Date(Date.now() + 3600e3);
+    d.setMinutes(0, 0, 0);
+    $("post-at").value = toLocalInput(d);
+    $("post-title").textContent = "Новый пост";
+    $("linkbar").hidden = true;
+    postSync();
+  }
+  function toLocalInput(d) {
+    const p = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+  async function openPost(id) {
+    show("post");
+    const known = state.chats.find((c) => c.id === id) || (state.chat && state.chat.chat.id === id ? state.chat.chat : null);
+    setBar(known ? known.title : "Канал", "Пост в канал");
+    if (state.post.chat !== id) {
+      state.post.chat = id;
+      if (!$("post-repeat").options.length) options($("post-repeat"), REPEATS, 0);
+      postResetForm();
+    }
+    [["post-head", "postText"], ["btns-head", "postBtns"], ["when-head", "postWhen"]].forEach(([h, k]) => {
+      const el_ = $(h);
+      if (!el_.querySelector(".q")) el_.append(qBtn(k, () => el_));
+    });
+    loadPosts();
+  }
+
+  // Разметка: обернуть выделенное
+  function wrapSel(before, after, placeholder) {
+    const t = $("post-text");
+    const a = t.selectionStart, b = t.selectionEnd;
+    const sel = t.value.slice(a, b) || placeholder || "";
+    t.value = t.value.slice(0, a) + before + sel + after + t.value.slice(b);
+    t.focus();
+    t.setSelectionRange(a + before.length, a + before.length + sel.length);
+    postSync();
+  }
+  let linkSel = null;
+  function toolClick(kind) {
+    if (kind === "b") return wrapSel("**", "**", "жирный");
+    if (kind === "i") return wrapSel("*", "*", "курсив");
+    if (kind === "s") return wrapSel("~~", "~~", "текст");
+    const t = $("post-text");
+    linkSel = [t.selectionStart, t.selectionEnd];         // запомнили выделение: поле ссылки заберёт фокус
+    $("linkbar").hidden = false;
+    $("link-url").value = "";
+    $("link-url").focus();
+  }
+  function insertLink(e) {
+    e.preventDefault();
+    const url = $("link-url").value.trim();
+    if (!/^https?:\/\/\S+$/i.test(url)) { toast("Ссылка должна начинаться с https://", true); return; }
+    const t = $("post-text");
+    const [a, b] = linkSel || [t.value.length, t.value.length];
+    const sel = t.value.slice(a, b).replace(/[\[\]]/g, "") || "текст ссылки";
+    const md = `[${sel}](${url.replace(/\)/g, "%29")})`;
+    t.value = t.value.slice(0, a) + md + t.value.slice(b);
+    $("linkbar").hidden = true;
+    t.focus();
+    t.setSelectionRange(a + 1, a + 1 + sel.length);
+    postSync();
+  }
+
+  // Безопасный предпросмотр разметки (только наши шаблоны, всё остальное — текст)
+  function mdPreview(text) {
+    const esc = (x) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    let h = esc(text);
+    h = h.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+    h = h.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    h = h.replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/__([^_\n]+)__/g, "<b>$1</b>");
+    h = h.replace(/~~([^~\n]+)~~/g, "<s>$1</s>");
+    h = h.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<i>$2</i>").replace(/(^|[^\w])_([^_\n]+)_/g, "$1<i>$2</i>");
+    return h;
+  }
+  function buttonRows() {
+    const rows = [];
+    state.post.buttons.forEach((b, i) => {
+      const item = { text: b.text.trim(), url: b.url.trim() };
+      if (!item.text && !item.url) return;
+      if (i > 0 && b.same && rows.length && rows[rows.length - 1].length < 3) rows[rows.length - 1].push(item);
+      else rows.push([item]);
+    });
+    return rows;
+  }
+  function renderPostButtons() {
+    const box = $("post-btns");
+    box.textContent = "";
+    if (!state.post.buttons.length) box.append(el("p", "desc", "Кнопок нет. Добавьте, если нужны ссылки под постом."));
+    state.post.buttons.forEach((b, i) => {
+      const row = el("div", "pbtn");
+      const t = el("input");
+      t.type = "text"; t.placeholder = "Текст кнопки"; t.maxLength = 40; t.value = b.text;
+      t.addEventListener("input", () => { b.text = t.value; postPreview(); });
+      const u = el("input");
+      u.type = "url"; u.placeholder = "https://…"; u.value = b.url;
+      u.addEventListener("input", () => { b.url = u.value; postPreview(); });
+      const x = el("button", "x", "✕");
+      x.type = "button";
+      x.setAttribute("aria-label", "Убрать кнопку");
+      x.addEventListener("click", () => { state.post.buttons.splice(i, 1); renderPostButtons(); postPreview(); });
+      row.append(t, u, x);
+      if (i > 0) {
+        const l = el("label", "same");
+        const c = el("input");
+        c.type = "checkbox"; c.checked = !!b.same;
+        c.addEventListener("change", () => { b.same = c.checked; postPreview(); });
+        l.append(c, el("span", null, "В один ряд с предыдущей"));
+        row.append(l);
+      }
+      box.append(row);
+    });
+    $("btn-add").disabled = state.post.buttons.length >= 12;
+  }
+  function postPreview() {
+    const pv = $("post-preview");
+    const text = $("post-text").value;
+    pv.innerHTML = text.trim() ? mdPreview(text) : '<span class="muted">Здесь появится текст поста</span>';
+    const rows = buttonRows();
+    if (rows.length) {
+      const bb = el("div", "pv-btns");
+      rows.forEach((r) => {
+        const rr = el("div", "pv-row");
+        r.forEach((b) => rr.append(el("span", null, b.text || "Кнопка")));
+        bb.append(rr);
+      });
+      pv.append(bb);
+    }
+  }
+  function postSync() {
+    const ps = state.post;
+    document.querySelectorAll("#post-when button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.w === ps.when)));
+    $("post-at-box").hidden = ps.when !== "at";
+    const rep = Number($("post-repeat").value);
+    $("post-del-box").hidden = !rep;
+    $("post-count").textContent = `${$("post-text").value.length} / 4000`;
+    $("post-send").textContent = ps.id ? "Сохранить" : ps.when === "now" ? (rep ? "Опубликовать и повторять" : "Опубликовать") : "Запланировать";
+    renderPostButtons();
+    postPreview();
+  }
+  async function postSend() {
+    const ps = state.post;
+    const text = $("post-text").value.trim();
+    if (!text) { toast("Напишите текст поста", true); return; }
+    const bad = state.post.buttons.find((b) => (b.text.trim() || b.url.trim()) && !/^https?:\/\/\S+$/i.test(b.url.trim()));
+    if (bad) { toast(`Ссылка кнопки «${bad.text || "без текста"}» должна начинаться с https://`, true); return; }
+    const body = { chat: ps.chat, text, buttons: buttonRows(), when: ps.when, repeat_sec: Number($("post-repeat").value),
+      delete_prev: $("post-del").checked, silent: $("post-silent").checked };
+    if (ps.id) body.id = ps.id;
+    if (ps.when === "at") {
+      const t = new Date($("post-at").value).getTime();
+      if (!t) { toast("Укажите дату и время", true); return; }
+      body.send_at = Math.floor(t / 1000);
+    }
+    const btn = $("post-send");
+    btn.disabled = true;
+    try {
+      const r = await call("post_save", body);
+      toast(ps.when === "now" ? "Пост опубликован" : `Пост запланирован на ${whenLocal(r.post.send_at)}`);
+      postResetForm();
+      loadPosts();
+    } catch (e) {
+      toast(e.message, true);
+    }
+    btn.disabled = false;
+  }
+  function postEdit(p) {
+    const ps = state.post;
+    ps.id = p.id;
+    $("post-text").value = p.text;
+    ps.buttons = [];
+    p.buttons.forEach((row) => row.forEach((b, j) => ps.buttons.push({ text: b.text, url: b.url, same: j > 0 })));
+    $("post-repeat").value = String(p.repeat_sec || 0);
+    $("post-del").checked = p.delete_prev;
+    $("post-silent").checked = p.silent;
+    const future = p.send_at && p.send_at * 1000 > Date.now() + 60e3 && (p.status === "scheduled" || p.status === "repeat");
+    ps.when = future ? "at" : "now";
+    if (future) $("post-at").value = toLocalInput(new Date(p.send_at * 1000));
+    $("post-title").textContent = `Изменить пост №${p.id}`;
+    postSync();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  async function loadPosts() {
+    const box = $("post-list");
+    box.textContent = "";
+    let j;
+    try {
+      j = await call("posts", { chat: state.post.chat });
+    } catch (e) {
+      note(box, e.message);
+      return;
+    }
+    box.append(secHead("Запланированные и повторяющиеся", "posts"));
+    if (!j.active.length) box.append(el("p", "note", "Таких постов нет."));
+    j.active.forEach((p) => box.append(postItem(p)));
+    if (j.done.length) {
+      const h = el("div", "sec-head gap");
+      h.append(el("b", null, "Отправленные и остановленные"));
+      box.append(h);
+      j.done.forEach((p) => box.append(postItem(p)));
+    }
+  }
+  function postItem(p) {
+    const it = el("div", "pitem");
+    it.append(el("div", "ptext", p.text.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[*~_`]/g, "")));
+    const parts = [];
+    if (p.status === "scheduled") parts.push("⏰ Выйдет " + whenLocal(p.send_at));
+    if (p.status === "repeat") parts.push(`🔁 ${REPEAT_TEXT[p.repeat_sec] || "по кругу"} · следующий ${whenLocal(p.send_at)}`);
+    if (p.status === "sent") parts.push("✅ Отправлен " + whenLocal(p.last_sent));
+    if (p.status === "stopped") parts.push("⏹ Остановлен");
+    if (p.status === "error") parts.push("⚠️ Не отправлен");
+    if (p.sent_count && p.status !== "sent") parts.push(`выходил ${p.sent_count} раз` + (p.last_sent ? `, последний — ${whenLocal(p.last_sent)}` : ""));
+    if (p.delete_prev && p.repeat_sec) parts.push("прошлый удаляется");
+    if (p.buttons.length) parts.push(`кнопок: ${p.buttons.reduce((n, r) => n + r.length, 0)}`);
+    it.append(el("div", "pst", parts.join(" · ")));
+    if (p.error) it.append(el("div", "pst err", p.error));
+    const acts = el("div", "acts");
+    const act = (label, action, cls) => {
+      const b = el("button", "btn small" + (cls ? " " + cls : ""), label);
+      b.type = "button";
+      b.addEventListener("click", () => postAction(p, action, b));
+      return b;
+    };
+    const ed = el("button", "btn small", "Изменить");
+    ed.type = "button";
+    ed.addEventListener("click", () => postEdit(p));
+    acts.append(ed, act("Отправить сейчас", "send"));
+    if (p.status === "scheduled" || p.status === "repeat") acts.append(act("Остановить", "stop"));
+    if (p.has_msg) acts.append(twoTap("Удалить из канала", "Точно удалить?", () => postAction(p, "unpost")));
+    if (p.status !== "scheduled" && p.status !== "repeat") acts.append(twoTap("Убрать из списка", "Точно убрать?", () => postAction(p, "forget")));
+    if (p.url) acts.append(msgLink(p.url));
+    it.append(acts);
+    return it;
+  }
+  async function postAction(p, action, btn) {
+    if (btn) btn.disabled = true;
+    try {
+      await call("post_action", { chat: state.post.chat, id: p.id, action });
+      toast({ send: "Пост отправлен", stop: "Остановлен", unpost: "Удалён из канала", forget: "Убран из списка" }[action]);
+    } catch (e) {
+      toast(e.message, true);
+    }
+    loadPosts();
+  }
+
   // ---------- Курс и Furs AI ----------
   function openKurs() {
     setBar("Курс ириски", "Ириска / RUB");
@@ -1263,7 +1530,7 @@
 
   // ---------- Запуск ----------
   // Разделы панели в адресе: пусто (список), #c=<чат>, #kurs, #ai. Всё остальное после «#» — не наше.
-  const isRoute = (h) => /^(#?|#c=-?\d{1,19}|#nets|#n=\d{1,9}|#kurs|#ai)$/.test(h || "");
+  const isRoute = (h) => /^(#?|#c=-?\d{1,19}|#p=-?\d{1,19}|#nets|#n=\d{1,9}|#kurs|#ai)$/.test(h || "");
   let loginWait = null;
   async function ensureLogin(quiet) {
     if (state.session) return true;
@@ -1281,7 +1548,9 @@
     }
     const m = /^#c=(-?\d{1,19})$/.exec(location.hash);
     const n = /^#n=(\d{1,9})$/.exec(location.hash);
+    const pc = /^#p=(-?\d{1,19})$/.exec(location.hash);
     if (m) openChat(m[1]);
+    else if (pc) openPost(pc[1]);
     else if (n) openNet(n[1]);
     else if (location.hash === "#nets") openNets();
     else if (location.hash !== "#kurs" && location.hash !== "#ai") openChats();
@@ -1306,7 +1575,10 @@
     if (!collapsed && y > 40) setCollapsed(true);              // пролистали вниз — заголовок уезжает
     else if (collapsed && y <= 4) setCollapsed(false);         // вернулись к самому верху — выезжает обратно
   }
-  function goBack() { location.hash = /^#n=/.test(location.hash) ? "nets" : ""; }
+  function goBack() {
+    const p = /^#p=(-?\d{1,19})$/.exec(location.hash);
+    location.hash = p ? "c=" + p[1] : /^#n=/.test(location.hash) ? "nets" : "";
+  }
   async function start() {
     if (WA) {
       try { if (WA.ready) WA.ready(); } catch (e) { /* нет в этой версии */ }
@@ -1322,6 +1594,15 @@
     // «Назад» — всегда к списку чатов: панель могли открыть сразу на чате (кнопкой из чата), и истории позади нет
     $("back").addEventListener("click", goBack);
     $("net-form").addEventListener("submit", createNet);
+    $("post-btn").addEventListener("click", () => { if (state.chat) location.hash = "p=" + state.chat.chat.id; });
+    document.querySelectorAll("#post-tools button").forEach((b) => b.addEventListener("click", () => toolClick(b.dataset.md)));
+    $("linkbar").addEventListener("submit", insertLink);
+    $("post-text").addEventListener("input", () => { $("post-count").textContent = `${$("post-text").value.length} / 4000`; postPreview(); });
+    $("btn-add").addEventListener("click", () => { state.post.buttons.push({ text: "", url: "", same: false }); renderPostButtons(); postPreview(); });
+    document.querySelectorAll("#post-when button").forEach((b) => b.addEventListener("click", () => { state.post.when = b.dataset.w; postSync(); }));
+    $("post-repeat").addEventListener("change", postSync);
+    $("post-send").addEventListener("click", postSend);
+    $("post-reset").addEventListener("click", postResetForm);
     $("n-form").addEventListener("submit", (e) => { e.preventDefault(); const t = $("n-input").value; $("n-input").value = ""; sendCmd(t); });
     $("n-delete").addEventListener("click", deleteNet);
     $("n-silent").addEventListener("change", () => {
