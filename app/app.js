@@ -98,7 +98,7 @@
       sess.set(state.session);
       // открыли кнопкой «🛠 Открыть панель» из чата — сразу этот чат
       // (если человек уже не выбрал раздел сам: чат, «Курс» или «Furs AI»)
-      if (state.session.open && !/^#(c=-?\d{1,19}|kurs|ai)$/.test(location.hash)) {
+      if (state.session.open && !/^#(c=-?\d{1,19}|nets|n=\d{1,9}|kurs|ai)$/.test(location.hash)) {
         history.replaceState(null, "", "#c=" + state.session.open);
       }
       notifyKurs();
@@ -117,11 +117,11 @@
 
   // ---------- Экраны ----------
   function show(view) {
-    ["login", "chats", "chat", "kurs", "ai"].forEach((v) => { $("v-" + v).hidden = v !== view; });
+    ["login", "chats", "chat", "nets", "net", "kurs", "ai"].forEach((v) => { $("v-" + v).hidden = v !== view; });
     $("main").classList.toggle("full", view === "kurs");
     const tab = view === "kurs" || view === "ai" ? view : "panel";
     document.querySelectorAll("#tabs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
-    const inChat = view === "chat";
+    const inChat = view === "chat" || view === "nets" || view === "net";
     $("back").hidden = !inChat;
     if (WA && WA.BackButton) {
       try { if (inChat) WA.BackButton.show(); else WA.BackButton.hide(); } catch (e) { /* старая версия MAX */ }
@@ -144,20 +144,41 @@
     show("chats");
     const box = $("chats");
     if (!state.chats.length) box.textContent = "Загружаем чаты…";
+    let j;
     try {
-      state.chats = (await call("chats")).chats || [];
+      j = await call("chats");
+      state.chats = j.chats || [];
     } catch (e) {
       box.textContent = e.message;
       return;
     }
     box.textContent = "";
     $("chats-empty").hidden = state.chats.length > 0;
+    // «+ сетка» — справа от «Где вы админ»: объединить чаты и каналы (с 5 ранга)
+    const netBtn = () => {
+      const b = el("button", "net-btn", j.nets ? `🔗 Сетки · ${j.nets}` : "＋ Сетка");
+      b.type = "button";
+      b.addEventListener("click", () => { location.hash = "nets"; });
+      return b;
+    };
+    const hasAdmin = state.chats.some((c) => c.rank >= 1);
+    if (j.can_net && !hasAdmin) {
+      const g = el("div", "group row");
+      g.append(el("span", null, "Сетки"), netBtn());
+      box.append(g);
+    }
     let group = null;
     state.chats.forEach((c, i) => {
       const g = c.rank >= 1 ? "admin" : "member";        // сначала чаты, где вы админ, потом — где участник
       if (g !== group) {
         group = g;
-        box.append(el("p", "group", g === "admin" ? "Где вы админ" : "Где вы участник"));
+        if (g === "admin" && j.can_net) {
+          const row = el("div", "group row");
+          row.append(el("span", null, "Где вы админ"), netBtn());
+          box.append(row);
+        } else {
+          box.append(el("p", "group", g === "admin" ? "Где вы админ" : "Где вы участник"));
+        }
       }
       const b = el("button", "chat");
       b.type = "button";
@@ -232,6 +253,12 @@
     ev_duel: "Что получает проигравший в дуэли. Стандартно — ничего, игра просто на интерес. Та же настройка, что команда «дуэль исход мут 10 минут».",
     ev_dice: "Что получает проигравший в кубах. Стандартно — ничего. Та же настройка, что команда «кубы исход кик».",
     ev_roulette: "Что получает участник, которому в «русской рулетке» выпал патрон. Стандартно — кик. Если у бота нет права исключать участников, игрок «оказывается бессмертным». Та же настройка, что команда «рулетка исход …».",
+    nets: "Сетка объединяет ваши чаты и каналы. В чатах сетки работают глобальные команды: «глобан» — бан сразу во всех чатах сетки (и в тех, что добавят позже), «глоразбан», «гломут» и «глоразмут», «глокик» — исключение из всех чатов.\n\nПо умолчанию их могут глобальные модераторы сетки и админы с 5 ранга в том чате, где пишут команду (в доступе команд это «глобан», «гломут», «глокик» — ранг можно поменять). Того, у кого хоть в одном чате сетки ранг не ниже вашего, так наказать нельзя.\n\nСоздать сетку может админ с 5 ранга, добавить чат — только если в нём у вас 5 ранг (настройка «установить сетку»). Это те же сетки, что команды «создать сетку» и «+сетка» в чате.",
+    netNew: "Название — одно слово: буквы, цифры, «_» или «-», до 24 символов. У одного человека — до 10 своих сеток. После создания выберите, какие чаты и каналы в неё добавить.",
+    netConsole: "Команда здесь выполняется сразу во всех чатах сетки. Сначала бот покажет, что именно изменится и какие значения сейчас в каждом чате, — изменение произойдёт только после «Подтвердить». Неизвестную команду бот не выполнит и скажет об этом.\n\nПримеры: «дк бан 3» — бан с 3 ранга везде; «-дк скажи» — только создателю; «дк бан по умолчанию» — убрать настройку; «глобан 123456789 спам» — бан по ID; «баны» — список глобанов. «помощь» — все команды.\n\nМенять доступ команд могут создатель и гладмины сетки, глобан и гломут по ID — также глмодеры.",
+    netChats: "Чаты и каналы сетки. Чат может быть только в одной сетке. Убрать чат может создатель сетки, гладмин или админ с 5 ранга этого чата; бот напишет об этом в чат. Глобаны, выданные раньше, в убранном чате остаются — их снимают командой «разбан».",
+    netAdd: "Здесь чаты, где у вас есть право «установить сетку» (по умолчанию 5 ранг). Чат из другой сетки сначала нужно убрать оттуда. При добавлении в чат сразу переносятся глобаны и гломуты сетки, а бот пишет в чат, что он теперь в сетке.",
+    netSilent: "Если включено, бот не напишет об изменении в те чаты сетки, где ваш ранг позволяет менять тихо (это настраивает создатель каждого чата). В остальные чаты сообщение всё равно придёт. В «лог дк» каждого чата изменение попадёт в любом случае.",
     punish: "Что делать с нарушителем, кроме удаления сообщения. «Только удалить» — без наказания. Варн — предупреждение; при лимите варнов чата — бан или то, что задано триггером «варнлимит». Мут — бот удаляет все сообщения человека весь срок. Кик — исключение из чата (вернуться можно по ссылке). Бан — исключение без возможности вернуться на срок или навсегда.\n\n«После скольких нарушений» — наказание срабатывает на N-м нарушении за выбранный период, до этого сообщения просто удаляются. После наказания счёт начинается заново. При 1 — наказание за каждое нарушение (но не чаще раза в 30 секунд).\n\nЭто тот же триггер, что задаётся командой «+триггер капс» («стикеры», «гс», «маты», «мр»).",
   };
   function qBtn(key, after) {
@@ -658,6 +685,294 @@
     row.replaceWith(fresh);
   }
 
+  // ---------- Сетки ----------
+  async function openNets() {
+    setBar("Сетки", state.session ? state.session.user.name : "");
+    show("nets");
+    const head = $("nets-head");
+    if (!head.querySelector(".q")) head.append(qBtn("nets", () => head));
+    const nh = $("net-new-head");
+    if (!nh.querySelector(".q")) nh.append(qBtn("netNew", () => nh));
+    const box = $("nets");
+    box.textContent = "Загружаем…";
+    let j;
+    try {
+      j = await call("nets");
+    } catch (e) {
+      note(box, e.message);
+      return;
+    }
+    box.textContent = "";
+    if (!j.nets.length) box.append(el("p", "note", "Сеток пока нет. Создайте первую ниже — потом выберите, какие чаты в неё добавить."));
+    j.nets.forEach((n, i) => {
+      const b = el("button", "chat");
+      b.type = "button";
+      const ava = el("span", "ava", "🔗");
+      ava.style.background = COLORS[(i + 3) % COLORS.length];
+      const txt = el("span", "txt");
+      txt.append(el("b", null, n.title), el("span", null, `${n.role_name[0].toUpperCase() + n.role_name.slice(1)} · чатов: ${n.chats}`));
+      b.append(ava, txt, el("span", "chev", "›"));
+      b.addEventListener("click", () => { location.hash = "n=" + n.id; });
+      box.append(b);
+    });
+    $("net-form").hidden = !j.can_create;
+    $("net-new-note").textContent = j.can_create ? `Ваших сеток: ${j.own} из ${j.limit}.`
+      : j.own >= j.limit ? `У вас уже ${j.limit} сеток — это максимум.`
+      : `Создать сетку можно, если хотя бы в одном чате с ботом у вас ${j.need_rank} ранг.`;
+  }
+  async function createNet(e) {
+    e.preventDefault();
+    const name = $("net-name").value.trim();
+    if (!name) { toast("Напишите название сетки", true); return; }
+    const f = $("net-form");
+    f.classList.add("saving");
+    try {
+      const r = await call("net_create", { name });
+      $("net-name").value = "";
+      toast("Сетка создана — добавьте в неё чаты");
+      state.netSection = "chats";
+      location.hash = "n=" + r.net;
+    } catch (err) {
+      toast(err.message, true);
+    }
+    f.classList.remove("saving");
+  }
+
+  state.netLogs = {};
+  async function openNet(id) {
+    show("net");
+    setBar("Сетка", "Загружаем…");
+    let d;
+    try {
+      d = await call("net", { net: id });
+    } catch (e) {
+      $("n-title").textContent = e.message;
+      $("n-role").textContent = "";
+      $("n-stats").textContent = "";
+      return;
+    }
+    state.net = d;
+    const n = d.net;
+    setBar(n.title, "Сетка");
+    $("n-title").textContent = "🔗 Сетка " + n.title;
+    $("n-role").textContent = `Вы — ${n.role_name}` + (n.role === "owner" ? "" : ` · создатель: ${n.owner}`);
+    const st = $("n-stats");
+    st.textContent = "";
+    st.append(el("li", null, `Чатов и каналов: ${d.chats.length}`), el("li", null, `Глобанов: ${d.bans} · глобальных мутов: ${d.mutes}`));
+    if (d.roles.length) st.append(el("li", null, "Глобальные роли: " + d.roles.map((r) => `${r.name} (${r.role})`).join(", ")));
+    const sb = $("n-silent-box");
+    sb.hidden = false;
+    if (!sb.querySelector(".q")) sb.querySelector("span:last-child").append(" ", qBtn("netSilent", () => sb));
+    $("n-silent").checked = store.get("fyrys-net-silent:" + n.id) === "1";
+    $("n-delete").hidden = !n.can_delete;
+    resetDelete();
+    renderNetChats();
+    renderConsole();
+    setNetSection(state.netSection || (d.chats.length ? "console" : "chats"));
+    state.netSection = null;
+  }
+  function setNetSection(sec) {
+    document.querySelectorAll("#n-sections button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ns === sec)));
+    $("ns-console").hidden = sec !== "console";
+    $("ns-chats").hidden = sec !== "chats";
+  }
+  const netSilent = () => $("n-silent").checked;
+
+  function renderNetChats() {
+    const d = state.net;
+    const box = $("n-chats");
+    box.textContent = "";
+    box.append(secHead("Чаты сетки", "netChats"));
+    if (!d.chats.length) box.append(el("p", "note", "В сетке пока нет чатов." + (d.net.can_admin ? " Отметьте их ниже." : "")));
+    d.chats.forEach((c, i) => {
+      const row = el("div", "adm netrow");
+      const ava = el("span", "ava", c.channel ? "📢" : (c.title.trim()[0] || "#").toUpperCase());
+      ava.style.background = COLORS[i % COLORS.length];
+      const txt = el("div", "txt");
+      const b = el("b", null, c.title);
+      txt.append(b, el("span", null, (c.channel ? "Канал" : "Чат") + (c.rank ? ` · ваш ранг ${c.rank}` : "")));
+      if (c.hidden) txt.querySelector("span").append(el("span", "tag", "скрыт из «чаты»"));
+      row.append(ava, txt);
+      if (c.can_remove) row.append(twoTap("Убрать", "Точно убрать?", async () => {
+        await call("net_remove", { net: d.net.id, chat: c.id, silent: netSilent() });
+        toast("Чат убран из сетки");
+        state.netSection = "chats";
+        openNet(d.net.id);
+      }));
+      box.append(row);
+    });
+    const add = $("n-add");
+    add.textContent = "";
+    if (!d.net.can_admin) return;
+    const h = secHead("Добавить чаты", "netAdd");
+    h.classList.add("gap");
+    add.append(h);
+    if (!d.candidates.length) {
+      add.append(el("p", "note", "Больше нечего добавить: чатов, где у вас 5 ранг (право «установить сетку») и которых ещё нет в сетке, нет."));
+      return;
+    }
+    const picked = new Set();
+    const btn = el("button", "btn primary", "Добавить");
+    btn.type = "button";
+    const sync = () => { btn.disabled = !picked.size; btn.textContent = picked.size ? `Добавить (${picked.size})` : "Отметьте чаты"; };
+    d.candidates.forEach((c) => {
+      const row = el("label", "pick" + (c.busy ? " busy" : ""));
+      const cb = el("input");
+      cb.type = "checkbox";
+      cb.disabled = !!c.busy;
+      cb.addEventListener("change", () => { if (cb.checked) picked.add(c.id); else picked.delete(c.id); sync(); });
+      const txt = el("span", "txt");
+      txt.append(el("b", null, c.title), el("span", null, c.busy ? `Уже в сетке ${c.busy} — сначала уберите оттуда`
+        : (c.channel ? "Канал" : "Чат") + ` · ваш ранг ${c.rank}`));
+      row.append(cb, txt);
+      add.append(row);
+    });
+    sync();
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      try {
+        const r = await call("net_add", { net: d.net.id, chats: Array.from(picked), silent: netSilent() });
+        toast(`Добавлено: ${r.added}` + (r.errors.length ? ` · не удалось: ${r.errors.length}` : ""), !!r.errors.length && !r.added);
+        if (r.errors.length) setTimeout(() => toast(r.errors[0], true), 3300);
+        state.netSection = "chats";
+        openNet(d.net.id);
+      } catch (e) {
+        toast(e.message, true);
+        sync();
+      }
+    });
+    const p = el("p", "center");
+    p.append(btn);
+    add.append(p);
+  }
+  // Кнопка «нажми дважды»: случайно не удалишь
+  function twoTap(label, sure, action) {
+    const b = el("button", "btn small danger", label);
+    b.type = "button";
+    let armed = false;
+    let timer;
+    const reset = () => { armed = false; b.textContent = label; b.classList.remove("sure"); b.disabled = false; };
+    b.addEventListener("click", async () => {
+      if (!armed) {
+        armed = true;
+        b.textContent = sure;
+        b.classList.add("sure");
+        timer = setTimeout(reset, 4000);
+        return;
+      }
+      clearTimeout(timer);
+      b.disabled = true;
+      try { await action(); } catch (e) { toast(e.message, true); reset(); }
+    });
+    return b;
+  }
+  let delArmed = false;
+  function resetDelete() { delArmed = false; $("n-delete").textContent = "Удалить сетку"; $("n-delete").classList.remove("sure"); }
+  async function deleteNet() {
+    const b = $("n-delete");
+    if (!delArmed) {
+      delArmed = true;
+      b.textContent = "Точно удалить сетку? Нажмите ещё раз";
+      b.classList.add("sure");
+      setTimeout(resetDelete, 5000);
+      return;
+    }
+    b.disabled = true;
+    try {
+      await call("net_delete", { net: state.net.net.id, silent: netSilent() });
+      toast("Сетка удалена");
+      location.hash = "nets";
+    } catch (e) {
+      toast(e.message, true);
+    }
+    b.disabled = false;
+    resetDelete();
+  }
+
+  // Консоль сетки: команда → бот показывает, что изменится → «Подтвердить»
+  function logOf() {
+    const id = state.net.net.id;
+    if (!state.netLogs[id]) {
+      state.netLogs[id] = [{ who: "bot", text: "Команды здесь действуют во всех чатах сетки. Например: «дк бан 3» — бан с 3 ранга везде. " +
+        "Перед изменением я покажу, что поменяется, и попрошу подтвердить. «помощь» — все команды." }];
+    }
+    return state.netLogs[id];
+  }
+  function renderConsole() {
+    const head = $("n-console-head");
+    if (!head.querySelector(".q")) head.append(qBtn("netConsole", () => head));
+    const box = $("n-log");
+    box.textContent = "";
+    logOf().forEach((m) => box.append(msgEl(m)));
+    box.scrollTop = box.scrollHeight;
+    const chips = $("n-chips");
+    if (!chips.firstChild) {
+      ["помощь", "чаты", "баны", "муты", "дк бан 3"].forEach((t) => {
+        const b = el("button", null, t);
+        b.type = "button";
+        b.addEventListener("click", () => {
+          if (t.startsWith("дк ")) { $("n-input").value = t; $("n-input").focus(); return; }   // пример — только подставить
+          sendCmd(t);
+        });
+        chips.append(b);
+      });
+    }
+  }
+  function msgEl(m) {
+    const b = el("div", "msg " + m.who, m.text);
+    if (m.token && !m.closed) {
+      const acts = el("div", "acts");
+      const ok = el("button", "btn primary", "✅ Подтвердить");
+      ok.type = "button";
+      const no = el("button", "btn", "Отмена");
+      no.type = "button";
+      ok.addEventListener("click", () => confirmCmd(m));
+      no.addEventListener("click", () => { m.closed = true; push({ who: "bot", text: "Отменено — ничего не поменялось." }); });
+      acts.append(ok, no);
+      b.append(acts);
+    }
+    return b;
+  }
+  function push(m) {
+    const log = logOf();
+    log.push(m);
+    if (log.length > 60) log.splice(1, log.length - 60);
+    renderConsole();
+  }
+  async function sendCmd(text) {
+    text = (text || "").trim();
+    if (!text) return;
+    const id = state.net.net.id;
+    logOf().forEach((m) => { if (m.token) m.closed = true; });    // старые подтверждения больше не действуют
+    push({ who: "me", text });
+    try {
+      const r = await call("net_cmd", { net: id, text });
+      if (state.net.net.id !== id) return;
+      if (r.reply) push({ who: "bot", text: r.reply });
+      else push({ who: "bot", text: r.preview + "\n\nПрименить?", token: r.token, cmd: text });
+    } catch (e) {
+      push({ who: "err", text: e.message });
+    }
+  }
+  async function confirmCmd(m) {
+    m.closed = true;
+    const id = state.net.net.id;
+    renderConsole();
+    try {
+      const r = await call("net_cmd", { net: id, text: m.cmd, token: m.token, silent: netSilent() });
+      push({ who: "ok", text: r.done + (r.notified ? "\nБот напишет об этом в чаты." : "") });
+      if (/^(глобан|глоразбан|гломут|глоразмут)/i.test(m.cmd.replace(/^[!/\s]*(сетка\s+)?/i, ""))) {
+        const d = await call("net", { net: id }).catch(() => null);
+        if (d && state.net.net.id === id) {
+          state.net = d;
+          $("n-stats").firstChild.nextSibling.textContent = `Глобанов: ${d.bans} · глобальных мутов: ${d.mutes}`;
+        }
+      }
+    } catch (e) {
+      push({ who: "err", text: e.message });
+    }
+  }
+
   // ---------- Курс и Furs AI ----------
   function openKurs() {
     setBar("Курс ириски", "Ириска / RUB");
@@ -683,7 +998,7 @@
 
   // ---------- Запуск ----------
   // Разделы панели в адресе: пусто (список), #c=<чат>, #kurs, #ai. Всё остальное после «#» — не наше.
-  const isRoute = (h) => /^(#?|#c=-?\d{1,19}|#kurs|#ai)$/.test(h || "");
+  const isRoute = (h) => /^(#?|#c=-?\d{1,19}|#nets|#n=\d{1,9}|#kurs|#ai)$/.test(h || "");
   let loginWait = null;
   async function ensureLogin(quiet) {
     if (state.session) return true;
@@ -700,7 +1015,11 @@
       return;
     }
     const m = /^#c=(-?\d{1,19})$/.exec(location.hash);
-    if (m) openChat(m[1]); else if (location.hash !== "#kurs" && location.hash !== "#ai") openChats();
+    const n = /^#n=(\d{1,9})$/.exec(location.hash);
+    if (m) openChat(m[1]);
+    else if (n) openNet(n[1]);
+    else if (location.hash === "#nets") openNets();
+    else if (location.hash !== "#kurs" && location.hash !== "#ai") openChats();
   }
   // ---------- Шапка: прячется при прокрутке вниз, возвращается у самого верха ----------
   let collapsed = false;
@@ -722,10 +1041,11 @@
     if (!collapsed && y > 40) setCollapsed(true);              // пролистали вниз — заголовок уезжает
     else if (collapsed && y <= 4) setCollapsed(false);         // вернулись к самому верху — выезжает обратно
   }
+  function goBack() { location.hash = /^#n=/.test(location.hash) ? "nets" : ""; }
   async function start() {
     if (WA) {
       try { if (WA.ready) WA.ready(); } catch (e) { /* нет в этой версии */ }
-      try { if (WA.BackButton) WA.BackButton.onClick(() => { location.hash = ""; }); } catch (e) { /* нет в этой версии */ }
+      try { if (WA.BackButton) WA.BackButton.onClick(goBack); } catch (e) { /* нет в этой версии */ }
     }
     document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => {
       const want = b.dataset.tab === "panel" ? "" : "#" + b.dataset.tab;
@@ -735,7 +1055,14 @@
     window.addEventListener("resize", headVars);
     window.addEventListener("scroll", () => { if ($("v-kurs").hidden) onScrollY(window.scrollY); }, { passive: true });
     // «Назад» — всегда к списку чатов: панель могли открыть сразу на чате (кнопкой из чата), и истории позади нет
-    $("back").addEventListener("click", () => { location.hash = ""; });
+    $("back").addEventListener("click", goBack);
+    $("net-form").addEventListener("submit", createNet);
+    $("n-form").addEventListener("submit", (e) => { e.preventDefault(); const t = $("n-input").value; $("n-input").value = ""; sendCmd(t); });
+    $("n-delete").addEventListener("click", deleteNet);
+    $("n-silent").addEventListener("change", () => {
+      if (state.net) store.set("fyrys-net-silent:" + state.net.net.id, $("n-silent").checked ? "1" : "0");
+    });
+    document.querySelectorAll("#n-sections button").forEach((b) => b.addEventListener("click", () => setNetSection(b.dataset.ns)));
     $("q").addEventListener("input", renderCmds);
     $("silent-box").querySelector("span:last-child").append(" ", qBtn("silent", () => $("silent-box")));
     document.querySelector('label[for="silent-rank"]').append(" ", qBtn("silentRank", () => document.querySelector('label[for="silent-rank"]')));

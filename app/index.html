@@ -94,6 +94,54 @@
     <div id="sec-admins" hidden><div id="admins" class="list"></div></div>
   </section>
 
+  <!-- Сетки: список и создание -->
+  <section id="v-nets" class="view" hidden>
+    <div class="sec-head" id="nets-head"><b>Сетки</b></div>
+    <p class="hint">Сетка объединяет ваши чаты и каналы: глобан, гломут и глокик действуют сразу во всех, а доступ команд можно поменять везде одной командой.</p>
+    <div id="nets" class="list"></div>
+    <div class="card" id="net-new">
+      <div class="sec-head" id="net-new-head"><b>Новая сетка</b></div>
+      <form class="inline" id="net-form">
+        <input type="text" id="net-name" maxlength="24" placeholder="Название, одно слово" autocomplete="off" aria-label="Название сетки">
+        <button type="submit" class="btn primary">Создать</button>
+      </form>
+      <p class="muted small" id="net-new-note"></p>
+    </div>
+  </section>
+
+  <!-- Сетка: консоль, чаты -->
+  <section id="v-net" class="view" hidden>
+    <div class="card">
+      <h1 id="n-title"></h1>
+      <p class="muted" id="n-role"></p>
+      <ul class="rights" id="n-stats"></ul>
+      <label class="switch" id="n-silent-box" hidden>
+        <input type="checkbox" id="n-silent"><span class="slider"></span>
+        <span>Тихо — не писать в чаты, где ваш ранг позволяет</span>
+      </label>
+    </div>
+    <div class="sections two" id="n-sections" role="tablist">
+      <button type="button" data-ns="console" aria-pressed="true">💬 Консоль сетки</button>
+      <button type="button" data-ns="chats" aria-pressed="false">🔗 Чаты сетки</button>
+    </div>
+    <div id="ns-console">
+      <div class="console card">
+        <div class="sec-head" id="n-console-head"><b>Консоль</b></div>
+        <div class="log" id="n-log" aria-live="polite"></div>
+        <div class="chips" id="n-chips"></div>
+        <form class="inline" id="n-form">
+          <input type="text" id="n-input" maxlength="300" placeholder="Например: дк бан 3" autocomplete="off" aria-label="Команда сетки">
+          <button type="submit" class="btn primary" aria-label="Отправить">➤</button>
+        </form>
+      </div>
+    </div>
+    <div id="ns-chats" hidden>
+      <div id="n-chats" class="list"></div>
+      <div id="n-add" class="list"></div>
+    </div>
+    <p class="center"><button type="button" class="btn danger" id="n-delete" hidden>Удалить сетку</button></p>
+  </section>
+
   <!-- Курс ириски: страница курса внутри панели -->
   <section id="v-kurs" class="view" hidden></section>
 
