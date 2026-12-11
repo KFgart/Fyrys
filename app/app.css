@@ -300,3 +300,6 @@ form.inline .btn { padding: 10px 16px; cursor: pointer; }
   font-size: 13px; line-height: 1.4; font-weight: 400; white-space: normal; }
 .cmd .txt b .q.info { vertical-align: 1px; }
 .center-actions { justify-content: center; }
+.id-line { margin: -2px 0 8px; }
+.id-copy { border: 0; background: none; padding: 0; color: var(--muted); font-size: 13px; cursor: pointer; text-align: left; }
+.id-copy:active { color: var(--accent); }

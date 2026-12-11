@@ -219,6 +219,8 @@
     setBar(d.chat.title, "Доступ команд");
     $("c-title").textContent = d.chat.title;
     $("c-rank").textContent = String(d.rank);
+    $("c-id").textContent = `🆔 ID ${d.channel ? "канала" : "чата"}: ${d.chat.id} · скопировать`;
+    $("c-id").dataset.id = d.chat.id;
     $("c-rank-name").textContent = d.rank_name;
     const rights = $("c-rights");
     rights.textContent = "";
@@ -1928,6 +1930,11 @@
     window.addEventListener("scroll", () => { if ($("v-kurs").hidden) onScrollY(window.scrollY); }, { passive: true });
     // «Назад» — всегда к списку чатов: панель могли открыть сразу на чате (кнопкой из чата), и истории позади нет
     $("back").addEventListener("click", goBack);
+    $("c-id").addEventListener("click", async () => {
+      const id = $("c-id").dataset.id || "";
+      try { await navigator.clipboard.writeText(id); toast("ID скопирован: " + id); }
+      catch (e) { toast("ID: " + id); }                 // в старом окне MAX без доступа к буферу — просто покажем
+    });
     $("sub-open").addEventListener("click", (e) => {
       const u = $("sub-open").href;
       if (WA && /^https:\/\/max\.ru\//.test(u)) { e.preventDefault(); openMax(u); }
