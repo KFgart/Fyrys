@@ -227,3 +227,9 @@ form.inline .btn { padding: 10px 16px; cursor: pointer; }
 .pick .txt span { font-size: 12.5px; color: var(--muted); }
 .pick.busy { opacity: .55; cursor: default; }
 .btn:disabled { opacity: .5; cursor: default; }
+.fcard .switch.row-sw { margin-top: 10px; }
+.wl { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.wl-item { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border-radius: 14px;
+  background: var(--bg); border: 1px solid var(--line); font-size: 13px; max-width: 100%; word-break: break-all; }
+.wl-item button { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 0 6px; font-size: 13px; }
+.fcard .params select { width: auto; color: var(--ink); background: var(--bg); padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; }

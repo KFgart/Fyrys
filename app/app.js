@@ -253,6 +253,11 @@
     ev_duel: "Что получает проигравший в дуэли. Стандартно — ничего, игра просто на интерес. Та же настройка, что команда «дуэль исход мут 10 минут».",
     ev_dice: "Что получает проигравший в кубах. Стандартно — ничего. Та же настройка, что команда «кубы исход кик».",
     ev_roulette: "Что получает участник, которому в «русской рулетке» выпал патрон. Стандартно — кик. Если у бота нет права исключать участников, игрок «оказывается бессмертным». Та же настройка, что команда «рулетка исход …».",
+    links: "Бот удаляет сообщения со ссылками, которые здесь запрещены. «Сайты» — обычные ссылки (example.com, https://…), «Теги-ссылки» — упоминания каналов и ботов через @. Модераторов (ранг 1 и выше) запрет не касается.\n\nБелый список: домен разрешает любые ссылки на этот сайт (youtube.com — и короткие youtu.be), ссылка или @имя — только её саму.\n\nНаказание за запрещённую ссылку настраивается ниже, в «Наказаниях за события». Запрет меняют по настройке «настройка ссылок» (с 4 ранга), белый список — по «унб».",
+    guard: "Защита от админов, которые захотят «снести» чат: лимиты в сутки на каждого админа (баны с киками и варны) и автоматическое снятие прав за массовые исключения. По умолчанию лимиты — 15% участников чата. Создателя чата всё это не касается.",
+    limBan: "Сколько человек один админ может забанить и кикнуть за сутки. Баны и кики считаются вместе, массовые чистки («кик неактив» и другие) — тоже, по числу исключённых. Исключения кнопками самого MAX бот тоже считает.\n\nЕсли число никто не задавал, лимит — 15% участников чата. Бот пересчитывает его раз в сутки, когда в полночь обнуляются счётчики. Создатель чата без лимита.\n\nСнизить лимит можно по настройке «лимит банов» (с 5 ранга), поднять выше нынешнего — только создатель. Иначе админ мог бы сначала поднять себе лимит, а потом «снести» чат.",
+    limWarn: "Сколько варнов один админ может выдать за сутки. Если число никто не задавал — 15% участников чата, пересчёт раз в сутки вместе со сбросом счётчиков. Создатель чата без лимита. Снизить можно по настройке «лимит выдачи варнов» (с 5 ранга), поднять выше нынешнего — только создатель.",
+    protect: "Защищает от админа, который решил «снести» чат. Защита срабатывает, если админ за 10 минут исключит больше указанного числа людей — банами и киками через бота или кнопками самого MAX. Ещё она срабатывает, если кнопками MAX он перевалит за дневной лимит. Тогда бот сразу:\n• снимает его ранг в боте;\n• снимает права админа в MAX (если у бота есть право назначать админов);\n• закрывает ему баны и кики до конца суток;\n• пишет об этом в чат и создателю в личку.\n\nМассовые чистки вроде «кик неактив» в порог за 10 минут не считаются, только в дневной лимит. Создателя чата защита не касается. Включать, выключать и менять порог может только создатель (настройка «защита от сноса»).\n\nОстановить исключение кнопками MAX бот не может — он реагирует сразу после него.",
     nets: "Сетка объединяет ваши чаты и каналы. В чатах сетки работают глобальные команды: «глобан» — бан сразу во всех чатах сетки (и в тех, что добавят позже), «глоразбан», «гломут» и «глоразмут», «глокик» — исключение из всех чатов.\n\nПо умолчанию их могут глобальные модераторы сетки и админы с 5 ранга в том чате, где пишут команду (в доступе команд это «глобан», «гломут», «глокик» — ранг можно поменять). Того, у кого хоть в одном чате сетки ранг не ниже вашего, так наказать нельзя.\n\nСоздать сетку может админ с 5 ранга, добавить чат — только если в нём у вас 5 ранг (настройка «установить сетку»). Это те же сетки, что команды «создать сетку» и «+сетка» в чате.",
     netNew: "Название — одно слово: буквы, цифры, «_» или «-», до 24 символов. У одного человека — до 10 своих сеток. После создания выберите, какие чаты и каналы в неё добавить.",
     netConsole: "Команда здесь выполняется сразу во всех чатах сетки. Сначала бот покажет, что именно изменится и какие значения сейчас в каждом чате, — изменение произойдёт только после «Подтвердить». Неизвестную команду бот не выполнит и скажет об этом.\n\nПримеры: «дк бан 3» — бан с 3 ранга везде; «-дк скажи» — только создателю; «дк бан по умолчанию» — убрать настройку; «глобан 123456789 спам» — бан по ID; «баны» — список глобанов. «помощь» — все команды.\n\nМенять доступ команд могут создатель и гладмины сетки, глобан и гломут по ID — также глмодеры.",
@@ -368,6 +373,12 @@
     box.append(secHead("Фильтры", "flt"));
     if (!j.can_edit) box.append(el("p", "note", `Только просмотр — менять фильтры можно с ${j.edit_rank} ранга.`));
     FLT.forEach((f) => box.append(fltCard(f, j.filters[f[0]], j.can_edit)));
+    if (j.links) box.append(linksCard(j.links));
+    if (j.guard) {
+      const h = secHead("Защита чата", "guard");
+      h.classList.add("gap");
+      box.append(h, limitCard("ban", j.guard), limitCard("warn", j.guard), protectCard(j.guard));
+    }
     if (j.events) {
       const h = secHead("Наказания за события", "events");
       h.classList.add("gap");
@@ -417,6 +428,173 @@
     }
     on.addEventListener("change", () => saveFilter(f, on.checked, inputs, card));
     return card;
+  }
+
+  // Запрещённые ссылки: сайты и теги-ссылки, белый список
+  const fsilent = () => !!(state.flt.can_silent && $("silent").checked);
+  function switchRow(label, on, disabled, onChange) {
+    const row = el("label", "switch row-sw");
+    const i = el("input");
+    i.type = "checkbox";
+    i.checked = on;
+    i.disabled = disabled;
+    i.addEventListener("change", () => onChange(i.checked));
+    row.append(i, el("span", "slider"), el("span", null, label));
+    return row;
+  }
+  function linksCard(l) {
+    const card = el("div", "fcard");
+    const top = el("div", "top");
+    const name = el("div", "name");
+    name.append(el("b", null, "Запрещённые ссылки"), qBtn("links", () => top));
+    top.append(name);
+    card.append(top, el("p", "desc", "Сообщения с запрещёнными ссылками бот удаляет."));
+    const save = async (sites, tags) => {
+      card.classList.add("saving");
+      try {
+        const r = await call("links_set", { chat: state.chat.chat.id, sites, tags, silent: fsilent() });
+        state.flt.links = r.links;
+        toast(r.notified ? "Сохранено — бот напишет об этом в чат" : "Сохранено");
+      } catch (e) {
+        toast(e.message, true);
+      }
+      card.replaceWith(linksCard(state.flt.links));
+    };
+    card.append(switchRow("Запретить ссылки на сайты", !l.sites, !l.can_edit, (v) => save(!v, l.tags)),
+      switchRow("Запретить теги-ссылки (@канал, @бот)", !l.tags, !l.can_edit, (v) => save(l.sites, !v)));
+    if (!l.can_edit) card.append(el("p", "desc", l.edit_rank > 6 ? "Менять: отключено в этом чате." : `Менять: с ${l.edit_rank} ранга.`));
+    const wl = el("div", "punish");
+    const head = el("div", "phead");
+    head.append(el("b", null, "Белый список"));
+    wl.append(head);
+    const items = l.domains.map((d) => ["🌐 " + d, d]).concat(l.links.map((x) => ["🔗 " + x, x]));
+    const chips = el("div", "wl");
+    if (!items.length) chips.append(el("span", "desc", "Пусто — запрет действует на все ссылки."));
+    items.forEach(([label, v]) => {
+      const c = el("span", "wl-item", label);
+      if (l.can_edit_wl) {
+        const x = el("button", null, "✕");
+        x.type = "button";
+        x.setAttribute("aria-label", "Убрать " + v);
+        x.addEventListener("click", () => wlChange(card, { remove: v }));
+        c.append(x);
+      }
+      chips.append(c);
+    });
+    wl.append(chips);
+    if (l.can_edit_wl) {
+      const f = el("form", "inline");
+      const inp = el("input");
+      inp.type = "text";
+      inp.placeholder = "youtube.com или ссылка";
+      inp.maxLength = 200;
+      inp.setAttribute("aria-label", "Разрешить домен или ссылку");
+      const b = el("button", "btn small", "Разрешить");
+      b.type = "submit";
+      f.append(inp, b);
+      f.addEventListener("submit", (e) => { e.preventDefault(); if (inp.value.trim()) wlChange(card, { add: inp.value.trim() }); });
+      wl.append(f);
+    }
+    card.append(wl);
+    return card;
+  }
+  async function wlChange(card, body) {
+    card.classList.add("saving");
+    try {
+      const r = await call("links_wl", Object.assign({ chat: state.chat.chat.id, silent: fsilent() }, body));
+      state.flt.links = r.links;
+      toast(body.add ? "Разрешено" : "Убрано из белого списка");
+    } catch (e) {
+      toast(e.message, true);
+    }
+    card.replaceWith(linksCard(state.flt.links));
+  }
+
+  // Защита чата: дневные лимиты на админа и защита от сноса
+  function limitCard(kind, g) {
+    const v = g[kind];
+    const title = kind === "ban" ? "Лимит банов и киков" : "Лимит варнов";
+    const card = el("div", "fcard");
+    const top = el("div", "top");
+    const name = el("div", "name");
+    name.append(el("b", null, title), qBtn(kind === "ban" ? "limBan" : "limWarn", () => top));
+    top.append(name);
+    card.append(top);
+    const now = v.auto ? (v.members ? `${v.limit} в сутки на админа — авто: ${g.pct}% от ${v.members} участников`
+      : `${v.limit} в сутки на админа — авто (число участников пока неизвестно)`) : `${v.limit} в сутки на админа`;
+    card.append(el("p", "desc", "Сейчас: " + now + "."));
+    card.append(el("p", "desc", g.exempt ? "Вы создатель — вас лимит не касается."
+      : `Сегодня у вас: ${v.used} из ${v.limit}` + (kind === "ban" ? " (баны и кики вместе)." : ".")));
+    if (v.can_edit) {
+      const row = el("div", "params");
+      const modeL = el("label", null, "Лимит");
+      const mode = el("select");
+      options(mode, [["auto", `Авто — ${g.pct}% участников`], ["custom", "Своё число"]], v.auto ? "auto" : "custom");
+      modeL.append(mode);
+      const nL = el("label", null, "В сутки");
+      const n = el("input");
+      n.type = "number"; n.min = 0; n.max = 100000; n.value = v.limit; n.inputMode = "numeric";
+      nL.append(n);
+      const sync = () => { nL.hidden = mode.value === "auto"; };
+      mode.addEventListener("change", sync);
+      sync();
+      const b = el("button", "btn small", "Сохранить");
+      b.type = "button";
+      b.addEventListener("click", () => saveGuard(card, { what: kind, value: mode.value === "auto" ? "auto" : Number(n.value) }));
+      row.append(modeL, nL, b);
+      card.append(row);
+      if (!v.can_raise) card.append(el("p", "desc", `Снизить можно, поднять выше ${v.limit} — только создатель чата.`));
+    } else {
+      card.append(el("p", "desc", v.edit_rank > 6 ? "Менять: отключено в этом чате." : `Менять: с ${v.edit_rank} ранга.`));
+    }
+    return card;
+  }
+  function protectCard(g) {
+    const p = g.protect;
+    const card = el("div", "fcard");
+    const top = el("div", "top");
+    const name = el("div", "name");
+    name.append(el("b", null, "Защита от сноса"), qBtn("protect", () => top));
+    top.append(name);
+    const sw = el("label", "switch");
+    const on = el("input");
+    on.type = "checkbox";
+    on.checked = p.on;
+    on.disabled = !p.can_edit;
+    on.setAttribute("aria-label", "Защита от сноса");
+    sw.append(on, el("span", "slider"));
+    top.append(sw);
+    card.append(top, el("p", "desc", p.on
+      ? `Админ, который за 10 минут исключит больше ${p.burst} человек, сразу теряет права.`
+      : "Выключена: дневные лимиты действуют, но права за «снос» не снимаются."));
+    const row = el("div", "params");
+    const nL = el("label", null, "Больше чем, за 10 минут");
+    const n = el("input");
+    n.type = "number"; n.min = 3; n.max = 100; n.value = p.burst; n.inputMode = "numeric"; n.disabled = !p.can_edit;
+    nL.append(n);
+    row.append(nL);
+    if (p.can_edit) {
+      const b = el("button", "btn small", "Сохранить");
+      b.type = "button";
+      b.addEventListener("click", () => saveGuard(card, { what: "protect", on: on.checked, burst: Number(n.value) }));
+      row.append(b);
+      on.addEventListener("change", () => saveGuard(card, { what: "protect", on: on.checked, burst: Number(n.value) }));
+    }
+    card.append(row);
+    if (!p.can_edit) card.append(el("p", "desc", p.edit_rank > 6 ? "Менять: отключено в этом чате." : `Менять: ${p.edit_rank >= 6 ? "только создатель" : "с " + p.edit_rank + " ранга"}.`));
+    return card;
+  }
+  async function saveGuard(card, body) {
+    card.classList.add("saving");
+    try {
+      const r = await call("guard_set", Object.assign({ chat: state.chat.chat.id, silent: fsilent() }, body));
+      state.flt.guard = r.guard;
+      toast(r.notified ? "Сохранено — бот напишет об этом в чат" : "Сохранено");
+    } catch (e) {
+      toast(e.message, true);
+    }
+    const g = state.flt.guard;
+    card.replaceWith(body.what === "protect" ? protectCard(g) : limitCard(body.what, g));
   }
 
   // Наказание за фильтр: что сделать и после скольких нарушений за период
