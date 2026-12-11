@@ -274,3 +274,24 @@ form.inline .btn { padding: 10px 16px; cursor: pointer; }
 .pitem .acts .btn { cursor: pointer; }
 .phone-box { border-color: var(--accent); }
 .phone-ok { color: var(--ok); margin-bottom: 12px; }
+
+/* ---------- Фото в посте и подписка «Публикатор» ---------- */
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 8px; }
+.photo { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--bg);
+  border: 1px solid var(--line); display: grid; place-items: center; font-size: 12px; color: var(--muted); }
+.photo img { width: 100%; height: 100%; object-fit: cover; }
+.photo .x { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; border: 0;
+  background: rgba(0, 0, 0, .55); color: #fff; cursor: pointer; font-size: 13px; line-height: 24px; padding: 0; }
+.photo.loading { opacity: .55; }
+.file-btn { cursor: pointer; display: inline-flex; }
+.pv-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 4px; margin-bottom: 8px; }
+.pv-photos img, .pv-photos span { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 7px; background: var(--card);
+  display: grid; place-items: center; font-size: 11px; color: var(--muted); }
+.pub-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 4px 12px; flex-wrap: wrap; }
+.pub-card { border-color: #e0a100; }
+.pub-tiers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+.pub-tier { border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--bg); cursor: pointer;
+  text-align: left; color: var(--ink); }
+.pub-tier b { display: block; font-size: 15px; }
+.pub-tier span { font-size: 12.5px; color: var(--muted); }
+.pub-tier.cur { border-color: #e0a100; background: var(--warn-soft); }

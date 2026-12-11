@@ -258,6 +258,8 @@
     antispam: "Наказывает только тех, кто спамит (как команда «+антиспам»):\n• сообщения — не больше 20 в минуту от участника, лишние удаляются; за превышение — бан, если наказание за медленный режим раньше не задавали;\n• стикеры — не больше 5 подряд, за лишние — варн, если наказание раньше не задавали.\n\nУже настроенное строже антиспам не ослабляет, выключение возвращает прежние настройки. Модераторов это не касается.",
     antiraid: "Отдельная защита от рейда (как команда «+антирейд»). Если за минуту в чат войдёт столько человек, сколько указано (по умолчанию 10), на 10 минут каждому новичку применяется «Вход во время рейда» — стандартно мут на 10 минут (меняется ниже, в «Наказаниях за события»). Приветствия и награды за приглашения в это время не идут, создателю приходит сообщение в личку. Закончить рейд раньше — команда «-рейд».\n\nЕсли ждёте честный наплыв людей (например, купили рекламу чата), антирейд лучше не включать: от спамеров защитит антиспам, а обычных новичков никто не тронет.",
     ev_raid: "Что получает новичок, который вошёл во время рейда (нужен включённый «Антиспам и антирейд»). Стандартно — мут на 10 минут: в MAX это значит, что бот удаляет все его сообщения. Можно поставить кик или бан — тогда рейдеры сразу вылетят. Работает, только когда включён «Антирейд». Это триггер «рейд» («+триггер рейд»).",
+    photos: "До 10 фото в посте. Фото хранятся на серверах MAX, у бота — только ссылки на них. Перед загрузкой панель уменьшает фото (до 1600 точек по большей стороне), чтобы оно грузилось быстро.\n\nРазовые посты с фото — без ограничений. Повторяющиеся посты с фото — до 5 на аккаунт во всех ваших каналах и чатах; больше — с подпиской «Публикатор».",
+    pub: "Подписка «Публикатор» — на ваш аккаунт, работает во всех каналах и чатах. Она увеличивает число повторяющихся постов с фото: без подписки 5, за 100 ирисок в неделю — 15, за 200 — 30, за 300 — 45, за 500 — 75. Разовые посты и посты без фото — без ограничений.\n\nОплата — ирисками с вашего баланса, на 7 дней; повторная покупка продлевает. Если сменить тариф, оставшиеся дни пересчитаются по цене в дни нового.\n\nЕсли подписка закончилась, а повторяющихся постов с фото больше лимита, самые новые из них замораживаются на неделю (не выходят). Продлите за эту неделю — они вернутся; не продлите — удалятся. За сутки до конца бот напомнит в личку.",
     phone: "Сообщения в чате бот отправляет от своего имени — участники видят их как сообщения бота. Чтобы за текст отвечал его автор, перед отправкой нужно один раз подтвердить номер телефона.\n\nБот пришлёт в личку кнопку «📱 Отправить мой номер». MAX отправит ваш контакт; бот принимает только ваш собственный (подделать чужой нельзя: в контакте MAX указан аккаунт владельца).\n\nНомер и ID аккаунта сохраняются только на случай жалобы на сообщение и никому не показываются — в панели виден в скрытом виде.",
     postText: "Текст поста. Чтобы наложить ссылку на слово, выделите его и нажмите «🔗 Ссылка на текст» — подписчики увидят слово, а при нажатии откроется ссылка. «Ж» — жирный, «К» — курсив, «З» — зачёркнутый. Разметка — как в MAX: **жирный**, *курсив*, ~~зачёркнутый~~, [текст](ссылка). До 4000 символов.",
     postBtns: "Кнопки-ссылки под постом: текст и адрес (https://…). До 12 кнопок, до 3 в одном ряду — отметьте «В один ряд с предыдущей». При нажатии кнопки у подписчика откроется ссылка.",
@@ -1252,7 +1254,7 @@
   const REPEAT_TEXT = Object.fromEntries(REPEATS.map(([v, t]) => [v, t.toLowerCase()]));
   const fLocal = new Intl.DateTimeFormat("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   const whenLocal = (t) => (t ? fLocal.format(new Date(Number(t) * 1000)).replace(",", "") : "");
-  state.post = { chat: null, id: null, when: "now", buttons: [], kind: "channel", phoneOk: true };
+  state.post = { chat: null, id: null, when: "now", buttons: [], kind: "channel", phoneOk: true, photos: [], photosMax: 10 };
   const PK = {
     channel: { sub: "Пост в канал", title: "Новый пост", edit: "Изменить пост", now: "Опубликовать", nowRep: "Опубликовать и повторять",
       sent: "Пост опубликован", unpost: "Удалить из канала", unposted: "Удалён из канала", what: "поста" },
@@ -1274,6 +1276,8 @@
     ps.id = null;
     ps.when = "now";
     ps.buttons = [];
+    ps.photos = [];
+    renderPhotos();
     $("post-text").value = "";
     $("post-repeat").value = "0";
     $("post-del").checked = false;
@@ -1301,7 +1305,8 @@
       if (!$("post-repeat").options.length) options($("post-repeat"), REPEATS, 0);
       postResetForm();
     }
-    [["post-head", "postText"], ["btns-head", "postBtns"], ["when-head", "postWhen"]].forEach(([h, k]) => {
+    [["post-head", "postText"], ["btns-head", "postBtns"], ["when-head", "postWhen"], ["photos-head", "photos"],
+      ["pub-head", "pub"]].forEach(([h, k]) => {
       const el_ = $(h);
       if (!el_.querySelector(".q")) el_.append(qBtn(k, () => el_));
     });
@@ -1397,7 +1402,15 @@
   function postPreview() {
     const pv = $("post-preview");
     const text = $("post-text").value;
-    pv.innerHTML = text.trim() ? mdPreview(text) : '<span class="muted">Здесь появится текст поста</span>';
+    pv.innerHTML = text.trim() ? mdPreview(text) : (state.post.photos.length ? "" : '<span class="muted">Здесь появится текст поста</span>');
+    if (state.post.photos.length) {
+      const g = el("div", "pv-photos");
+      state.post.photos.forEach((p) => {
+        const src = p.local || p.url;
+        if (src) { const im = el("img"); im.src = src; im.alt = ""; g.append(im); } else g.append(el("span", null, "📷"));
+      });
+      pv.prepend(g);
+    }
     const rows = buttonRows();
     if (rows.length) {
       const bb = el("div", "pv-btns");
@@ -1424,10 +1437,12 @@
   async function postSend() {
     const ps = state.post;
     const text = $("post-text").value.trim();
-    if (!text) { toast("Напишите текст поста", true); return; }
+    if (state.post.photos.some((p) => !p.token)) { toast("Фото ещё загружаются — подождите", true); return; }
+    if (!text && !state.post.photos.length) { toast("Напишите текст или добавьте фото", true); return; }
     const bad = state.post.buttons.find((b) => (b.text.trim() || b.url.trim()) && !/^https?:\/\/\S+$/i.test(b.url.trim()));
     if (bad) { toast(`Ссылка кнопки «${bad.text || "без текста"}» должна начинаться с https://`, true); return; }
-    const body = { chat: ps.chat, text, buttons: buttonRows(), when: ps.when, repeat_sec: Number($("post-repeat").value),
+    const body = { chat: ps.chat, text, buttons: buttonRows(), photos: ps.photos.map((p) => ({ token: p.token, url: p.url || null })),
+      when: ps.when, repeat_sec: Number($("post-repeat").value),
       delete_prev: $("post-del").checked, silent: $("post-silent").checked };
     if (ps.id) body.id = ps.id;
     if (ps.when === "at") {
@@ -1453,6 +1468,8 @@
     $("post-text").value = p.text;
     ps.buttons = [];
     p.buttons.forEach((row) => row.forEach((b, j) => ps.buttons.push({ text: b.text, url: b.url, same: j > 0 })));
+    ps.photos = (p.photos || []).map((x) => ({ token: x.token, url: x.url }));
+    renderPhotos();
     $("post-repeat").value = String(p.repeat_sec || 0);
     $("post-del").checked = p.delete_prev;
     $("post-silent").checked = p.silent;
@@ -1474,6 +1491,8 @@
       return;
     }
     state.post.kind = j.kind || state.post.kind;
+    state.post.photosMax = j.photos_max || 10;
+    if (j.pub) renderPub(j.pub);
     setBar($("bar-title").textContent, pk().sub);
     phoneGate(j);
     applyKindTexts();
@@ -1498,6 +1517,8 @@
     if (p.status === "sent") parts.push("✅ Отправлен " + whenLocal(p.last_sent));
     if (p.status === "stopped") parts.push("⏹ Остановлен");
     if (p.status === "error") parts.push("⚠️ Не отправлен");
+    if (p.status === "frozen") parts.push(`❄️ Заморожен до ${whenLocal(p.frozen_until)} — продлите подписку «Публикатор», иначе пост удалится`);
+    if (p.photos && p.photos.length) parts.push(`фото: ${p.photos.length}`);
     if (p.sent_count && p.status !== "sent") parts.push(`выходил ${p.sent_count} раз` + (p.last_sent ? `, последний — ${whenLocal(p.last_sent)}` : ""));
     if (p.delete_prev && p.repeat_sec) parts.push("прошлый удаляется");
     if (p.buttons.length) parts.push(`кнопок: ${p.buttons.reduce((n, r) => n + r.length, 0)}`);
@@ -1521,6 +1542,101 @@
     it.append(acts);
     return it;
   }
+  // Фото: сжимаем в браузере (до 1600 px, JPEG) и загружаем по одному — бот кладёт их на сервер MAX
+  function renderPhotos() {
+    const box = $("post-photos");
+    box.textContent = "";
+    state.post.photos.forEach((p, i) => {
+      const d = el("div", "photo" + (p.token ? "" : " loading"));
+      if (p.local || p.url) { const im = el("img"); im.src = p.local || p.url; im.alt = "Фото " + (i + 1); d.append(im); }
+      else d.append(el("span", null, "📷 " + (i + 1)));
+      const x = el("button", "x", "✕");
+      x.type = "button";
+      x.setAttribute("aria-label", "Убрать фото");
+      x.addEventListener("click", () => { state.post.photos.splice(i, 1); renderPhotos(); postPreview(); });
+      d.append(x);
+      box.append(d);
+    });
+    $("photo-count").textContent = `${state.post.photos.length} из ${state.post.photosMax}`;
+  }
+  function shrinkImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        let q = 0.85, data = c.toDataURL("image/jpeg", q);
+        while (data.length > 2.5e6 && q > 0.4) { q -= 0.15; data = c.toDataURL("image/jpeg", q); }
+        resolve({ data, local: url });
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Не удалось открыть фото")); };
+      img.src = url;
+    });
+  }
+  async function addPhotos(files) {
+    const ps = state.post;
+    for (const f of Array.from(files || [])) {
+      if (ps.photos.length >= ps.photosMax) { toast(`Фото — не больше ${ps.photosMax}`, true); break; }
+      if (!/^image\//.test(f.type)) continue;
+      const item = { token: null, url: null, local: null };
+      ps.photos.push(item);
+      renderPhotos();
+      try {
+        const sh = await shrinkImage(f);
+        item.local = sh.local;
+        renderPhotos();
+        const r = await call("photo_upload", { chat: ps.chat, data: sh.data });
+        item.token = r.token;
+      } catch (e) {
+        ps.photos.splice(ps.photos.indexOf(item), 1);
+        toast(e.message, true);
+      }
+      renderPhotos();
+      postPreview();
+    }
+  }
+
+  // Подписка «Публикатор»
+  function renderPub(p) {
+    state.pub = p;
+    $("pub-line").textContent = `Повторяющихся постов с фото: ${p.used} из ${p.limit}` +
+      (p.frozen ? ` · ❄️ заморожено: ${p.frozen}` : "") + (p.tier ? ` · ⭐ до ${whenLocal(p.until)}` : "");
+    $("pub-state").textContent = p.tier
+      ? `Ваш тариф: ${p.tier} ирисок в неделю — до ${p.limit} повторяющихся постов с фото. Действует до ${whenLocal(p.until)}.`
+      : `Без подписки — до ${p.free} повторяющихся постов с фото (во всех каналах и чатах). Разовые посты — без ограничений.`;
+    const box = $("pub-tiers");
+    box.textContent = "";
+    p.tiers.forEach(([price, lim]) => {
+      const b = el("button", "pub-tier" + (p.tier === price ? " cur" : ""));
+      b.type = "button";
+      b.append(el("b", null, `${price} 🍬 / неделя`), el("span", null, `до ${lim} постов с фото` + (p.tier === price ? " · продлить" : "")));
+      let armed = false;
+      b.addEventListener("click", async () => {
+        if (!armed) {                                      // второе нажатие — покупка
+          armed = true;
+          b.querySelector("span").textContent = `Купить за ${price} 🍬? Нажмите ещё раз`;
+          setTimeout(() => { armed = false; renderPub(state.pub); }, 4000);
+          return;
+        }
+        b.disabled = true;
+        try {
+          const r = await call("pub_buy", { tier: price });
+          toast(`Подписка оформлена до ${whenLocal(r.pub.until)}`);
+          renderPub(r.pub);
+          loadPosts();
+        } catch (e) {
+          toast(e.message, true);
+          renderPub(state.pub);
+        }
+      });
+      box.append(b);
+    });
+    $("pub-bal").textContent = `Ваш баланс: ${p.balance} 🍬. Ириски за подписку уходят боту и выбывают из оборота.`;
+  }
+
   // Подтверждение номера (только для сообщений в чат)
   let phoneTimer = null;
   function phoneGate(j) {
@@ -1676,6 +1792,8 @@
     $("post-send").addEventListener("click", postSend);
     $("post-reset").addEventListener("click", postResetForm);
     $("phone-req").addEventListener("click", phoneRequest);
+    $("photo-input").addEventListener("change", (e) => { addPhotos(e.target.files); e.target.value = ""; });
+    $("pub-btn").addEventListener("click", () => { $("pub-card").hidden = !$("pub-card").hidden; });
     $("phone-check").addEventListener("click", () => phoneCheck(false));
     $("n-form").addEventListener("submit", (e) => { e.preventDefault(); const t = $("n-input").value; $("n-input").value = ""; sendCmd(t); });
     $("n-delete").addEventListener("click", deleteNet);

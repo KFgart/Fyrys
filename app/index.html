@@ -156,6 +156,16 @@
       </div>
     </div>
     <p class="note phone-ok" id="phone-ok" hidden></p>
+    <div class="pub-bar" id="pub-bar">
+      <span id="pub-line" class="muted small"></span>
+      <button type="button" class="net-btn" id="pub-btn">⭐ Подписка публикатора</button>
+    </div>
+    <div class="card pub-card" id="pub-card" hidden>
+      <div class="sec-head" id="pub-head"><b>⭐ Подписка «Публикатор»</b></div>
+      <p class="desc" id="pub-state"></p>
+      <div id="pub-tiers" class="pub-tiers"></div>
+      <p class="muted small" id="pub-bal"></p>
+    </div>
     <div class="card">
       <div class="sec-head" id="post-head"><b id="post-title">Новый пост</b></div>
       <div class="toolbar" id="post-tools">
@@ -170,6 +180,14 @@
       </form>
       <textarea id="post-text" rows="7" maxlength="4000" placeholder="Текст поста. Выделите слово и нажмите «Ссылка», чтобы наложить на него ссылку."></textarea>
       <p class="muted small" id="post-count"></p>
+    </div>
+    <div class="card">
+      <div class="sec-head" id="photos-head"><b>Фото</b></div>
+      <div id="post-photos" class="photos"></div>
+      <p>
+        <label class="btn small file-btn">＋ Фото<input type="file" id="photo-input" accept="image/*" multiple hidden></label>
+        <span class="muted small" id="photo-count"></span>
+      </p>
     </div>
     <div class="card">
       <div class="sec-head" id="btns-head"><b>Кнопки под постом</b></div>
