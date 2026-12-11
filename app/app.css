@@ -272,3 +272,5 @@ form.inline .btn { padding: 10px 16px; cursor: pointer; }
 .pitem .pst.err { color: var(--bad); }
 .pitem .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 .pitem .acts .btn { cursor: pointer; }
+.phone-box { border-color: var(--accent); }
+.phone-ok { color: var(--ok); margin-bottom: 12px; }

@@ -147,6 +147,15 @@
 
   <!-- Пост в канал -->
   <section id="v-post" class="view" hidden>
+    <div class="card phone-box" id="phone-box" hidden>
+      <div class="sec-head" id="phone-head"><b>📱 Подтвердите номер телефона</b></div>
+      <p class="desc" id="phone-text">Сообщение в чате будет от имени бота, поэтому перед отправкой нужно подтвердить номер. Бот пришлёт вам в личку кнопку «📱 Отправить мой номер» — нажмите её, MAX отправит ваш контакт.</p>
+      <div class="actions">
+        <button type="button" class="btn primary" id="phone-req">📱 Подтвердить номер</button>
+        <button type="button" class="btn" id="phone-check">Я отправил — проверить</button>
+      </div>
+    </div>
+    <p class="note phone-ok" id="phone-ok" hidden></p>
     <div class="card">
       <div class="sec-head" id="post-head"><b id="post-title">Новый пост</b></div>
       <div class="toolbar" id="post-tools">

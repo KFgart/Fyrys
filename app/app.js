@@ -228,6 +228,7 @@
     $("silent").checked = d.can_silent && store.get("fyrys-panel-silent:" + d.chat.id) === "1";
     $("owner-box").hidden = !d.can_set_silent;
     $("post-box").hidden = !d.can_post;
+    $("post-btn").textContent = d.channel ? "✍️ Написать пост" : "✍️ Сообщение от бота";
     $("silent-rank").value = String(d.silent_rank);
     renderCmds();
     const acc = $("sec-access");
@@ -257,10 +258,11 @@
     antispam: "Наказывает только тех, кто спамит (как команда «+антиспам»):\n• сообщения — не больше 20 в минуту от участника, лишние удаляются; за превышение — бан, если наказание за медленный режим раньше не задавали;\n• стикеры — не больше 5 подряд, за лишние — варн, если наказание раньше не задавали.\n\nУже настроенное строже антиспам не ослабляет, выключение возвращает прежние настройки. Модераторов это не касается.",
     antiraid: "Отдельная защита от рейда (как команда «+антирейд»). Если за минуту в чат войдёт столько человек, сколько указано (по умолчанию 10), на 10 минут каждому новичку применяется «Вход во время рейда» — стандартно мут на 10 минут (меняется ниже, в «Наказаниях за события»). Приветствия и награды за приглашения в это время не идут, создателю приходит сообщение в личку. Закончить рейд раньше — команда «-рейд».\n\nЕсли ждёте честный наплыв людей (например, купили рекламу чата), антирейд лучше не включать: от спамеров защитит антиспам, а обычных новичков никто не тронет.",
     ev_raid: "Что получает новичок, который вошёл во время рейда (нужен включённый «Антиспам и антирейд»). Стандартно — мут на 10 минут: в MAX это значит, что бот удаляет все его сообщения. Можно поставить кик или бан — тогда рейдеры сразу вылетят. Работает, только когда включён «Антирейд». Это триггер «рейд» («+триггер рейд»).",
+    phone: "Сообщения в чате бот отправляет от своего имени — участники видят их как сообщения бота. Чтобы за текст отвечал его автор, перед отправкой нужно один раз подтвердить номер телефона.\n\nБот пришлёт в личку кнопку «📱 Отправить мой номер». MAX отправит ваш контакт; бот принимает только ваш собственный (подделать чужой нельзя: в контакте MAX указан аккаунт владельца).\n\nНомер и ID аккаунта сохраняются только на случай жалобы на сообщение и никому не показываются — в панели виден в скрытом виде.",
     postText: "Текст поста. Чтобы наложить ссылку на слово, выделите его и нажмите «🔗 Ссылка на текст» — подписчики увидят слово, а при нажатии откроется ссылка. «Ж» — жирный, «К» — курсив, «З» — зачёркнутый. Разметка — как в MAX: **жирный**, *курсив*, ~~зачёркнутый~~, [текст](ссылка). До 4000 символов.",
     postBtns: "Кнопки-ссылки под постом: текст и адрес (https://…). До 12 кнопок, до 3 в одном ряду — отметьте «В один ряд с предыдущей». При нажатии кнопки у подписчика откроется ссылка.",
     postWhen: "«Сразу» — пост выйдет сейчас. «Запланировать» — в указанное время (по часам вашего устройства).\n\n«Повторять» — бот будет снова публиковать этот пост через выбранный промежуток, пока вы его не остановите. «Удалять прошлый» — перед новым выпуском бот удалит предыдущий такой пост, чтобы в канале не копились одинаковые.\n\nЕсли бот был выключен и пропустил время, пост выйдет при включении один раз, без «догоняния». Три неудачи подряд (например, у бота отобрали права) останавливают повтор.\n\nДля постов бот должен быть админом канала с правом писать. Публиковать можно с 5 ранга (настройка «посты в канал»).",
-    posts: "Запланированные и повторяющиеся посты этого канала и последние отправленные. «Изменить» — открыть пост в редакторе: можно поменять текст, кнопки и расписание. «Остановить» — запланированный не выйдет, повтор прекратится. «Удалить из канала» — убрать последний выпуск поста из канала.",
+    posts: "Запланированные и повторяющиеся посты (сообщения) и последние отправленные. «Изменить» — открыть пост в редакторе: можно поменять текст, кнопки и расписание. «Остановить» — запланированный не выйдет, повтор прекратится. «Удалить из канала» — убрать последний выпуск поста из канала.",
     links: "Бот удаляет сообщения со ссылками, которые здесь запрещены. «Сайты» — обычные ссылки (example.com, https://…), «Теги-ссылки» — упоминания каналов и ботов через @. Модераторов (ранг 1 и выше) запрет не касается.\n\nБелый список: домен разрешает любые ссылки на этот сайт (youtube.com — и короткие youtu.be), ссылка или @имя — только её саму.\n\nНаказание за запрещённую ссылку настраивается ниже, в «Наказаниях за события». Запрет меняют по настройке «настройка ссылок» (с 4 ранга), белый список — по «унб».",
     guard: "Защита от админов, которые захотят «снести» чат: лимиты в сутки на каждого админа (баны с киками и варны) и автоматическое снятие прав за массовые исключения. По умолчанию лимиты — 15% участников чата. Создателя чата всё это не касается.",
     limBan: "Сколько человек один админ может забанить и кикнуть за сутки. Баны и кики считаются вместе, массовые чистки («кик неактив» и другие) — тоже, по числу исключённых. Исключения кнопками самого MAX бот тоже считает.\n\nЕсли число никто не задавал, лимит — 15% участников чата. Бот пересчитывает его раз в сутки, когда в полночь обнуляются счётчики. Создатель чата без лимита.\n\nСнизить лимит можно по настройке «лимит банов» (с 5 ранга), поднять выше нынешнего — только создатель. Иначе админ мог бы сначала поднять себе лимит, а потом «снести» чат.",
@@ -1250,7 +1252,22 @@
   const REPEAT_TEXT = Object.fromEntries(REPEATS.map(([v, t]) => [v, t.toLowerCase()]));
   const fLocal = new Intl.DateTimeFormat("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   const whenLocal = (t) => (t ? fLocal.format(new Date(Number(t) * 1000)).replace(",", "") : "");
-  state.post = { chat: null, id: null, when: "now", buttons: [] };
+  state.post = { chat: null, id: null, when: "now", buttons: [], kind: "channel", phoneOk: true };
+  const PK = {
+    channel: { sub: "Пост в канал", title: "Новый пост", edit: "Изменить пост", now: "Опубликовать", nowRep: "Опубликовать и повторять",
+      sent: "Пост опубликован", unpost: "Удалить из канала", unposted: "Удалён из канала", what: "поста" },
+    chat: { sub: "Сообщение от бота", title: "Новое сообщение от бота", edit: "Изменить сообщение", now: "Отправить",
+      nowRep: "Отправить и повторять", sent: "Сообщение отправлено", unpost: "Удалить из чата", unposted: "Удалено из чата",
+      what: "сообщения" },
+  };
+  const pk = () => PK[state.post.kind] || PK.channel;
+  function applyKindTexts() {
+    const chat = state.post.kind === "chat";
+    $("post-text").placeholder = (chat ? "Текст сообщения" : "Текст поста") +
+      ". Выделите слово и нажмите «Ссылка», чтобы наложить на него ссылку.";
+    $("btns-head").querySelector("b").textContent = chat ? "Кнопки под сообщением" : "Кнопки под постом";
+    if (!state.post.id) $("post-title").textContent = pk().title;
+  }
 
   function postResetForm() {
     const ps = state.post;
@@ -1264,7 +1281,7 @@
     const d = new Date(Date.now() + 3600e3);
     d.setMinutes(0, 0, 0);
     $("post-at").value = toLocalInput(d);
-    $("post-title").textContent = "Новый пост";
+    $("post-title").textContent = pk().title;
     $("linkbar").hidden = true;
     postSync();
   }
@@ -1275,7 +1292,10 @@
   async function openPost(id) {
     show("post");
     const known = state.chats.find((c) => c.id === id) || (state.chat && state.chat.chat.id === id ? state.chat.chat : null);
-    setBar(known ? known.title : "Канал", "Пост в канал");
+    const kind = state.chat && state.chat.chat.id === id ? (state.chat.channel ? "channel" : "chat") : state.post.kind;
+    state.post.kind = kind;
+    setBar(known ? known.title : "Чат", pk().sub);
+    applyKindTexts();
     if (state.post.chat !== id) {
       state.post.chat = id;
       if (!$("post-repeat").options.length) options($("post-repeat"), REPEATS, 0);
@@ -1396,7 +1416,8 @@
     const rep = Number($("post-repeat").value);
     $("post-del-box").hidden = !rep;
     $("post-count").textContent = `${$("post-text").value.length} / 4000`;
-    $("post-send").textContent = ps.id ? "Сохранить" : ps.when === "now" ? (rep ? "Опубликовать и повторять" : "Опубликовать") : "Запланировать";
+    $("post-send").textContent = ps.id ? "Сохранить" : ps.when === "now" ? (rep ? pk().nowRep : pk().now) : "Запланировать";
+    $("post-send").disabled = !ps.phoneOk;
     renderPostButtons();
     postPreview();
   }
@@ -1418,7 +1439,7 @@
     btn.disabled = true;
     try {
       const r = await call("post_save", body);
-      toast(ps.when === "now" ? "Пост опубликован" : `Пост запланирован на ${whenLocal(r.post.send_at)}`);
+      toast(ps.when === "now" ? pk().sent : `Запланировано на ${whenLocal(r.post.send_at)}`);
       postResetForm();
       loadPosts();
     } catch (e) {
@@ -1438,7 +1459,7 @@
     const future = p.send_at && p.send_at * 1000 > Date.now() + 60e3 && (p.status === "scheduled" || p.status === "repeat");
     ps.when = future ? "at" : "now";
     if (future) $("post-at").value = toLocalInput(new Date(p.send_at * 1000));
-    $("post-title").textContent = `Изменить пост №${p.id}`;
+    $("post-title").textContent = `${pk().edit} №${p.id}`;
     postSync();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -1452,6 +1473,12 @@
       note(box, e.message);
       return;
     }
+    state.post.kind = j.kind || state.post.kind;
+    setBar($("bar-title").textContent, pk().sub);
+    phoneGate(j);
+    applyKindTexts();
+    $("post-send").textContent = state.post.id ? "Сохранить" : state.post.when === "now"
+      ? (Number($("post-repeat").value) ? pk().nowRep : pk().now) : "Запланировать";
     box.append(secHead("Запланированные и повторяющиеся", "posts"));
     if (!j.active.length) box.append(el("p", "note", "Таких постов нет."));
     j.active.forEach((p) => box.append(postItem(p)));
@@ -1488,17 +1515,62 @@
     ed.addEventListener("click", () => postEdit(p));
     acts.append(ed, act("Отправить сейчас", "send"));
     if (p.status === "scheduled" || p.status === "repeat") acts.append(act("Остановить", "stop"));
-    if (p.has_msg) acts.append(twoTap("Удалить из канала", "Точно удалить?", () => postAction(p, "unpost")));
+    if (p.has_msg) acts.append(twoTap(pk().unpost, "Точно удалить?", () => postAction(p, "unpost")));
     if (p.status !== "scheduled" && p.status !== "repeat") acts.append(twoTap("Убрать из списка", "Точно убрать?", () => postAction(p, "forget")));
     if (p.url) acts.append(msgLink(p.url));
     it.append(acts);
     return it;
   }
+  // Подтверждение номера (только для сообщений в чат)
+  let phoneTimer = null;
+  function phoneGate(j) {
+    const need = !!j.phone_required;
+    state.post.phoneOk = !need || !!j.phone;
+    $("phone-box").hidden = !need || !!j.phone;
+    $("phone-ok").hidden = !need || !j.phone;
+    if (need && j.phone) $("phone-ok").textContent = `📱 Номер подтверждён: ${j.phone}. Вы отвечаете за текст сообщений от имени бота.`;
+    const h = $("phone-head");
+    if (!h.querySelector(".q")) h.append(qBtn("phone", () => h));
+    $("post-send").disabled = !state.post.phoneOk;
+    if (state.post.phoneOk && phoneTimer) { clearInterval(phoneTimer); phoneTimer = null; }
+  }
+  async function phoneCheck(quiet) {
+    try {
+      const r = await call("phone_status", {});
+      if (r.verified) {
+        phoneGate({ phone_required: true, phone: r.phone });
+        if (!quiet) toast("Номер подтверждён");
+      } else if (!quiet) {
+        toast("Пока не пришло. Нажмите в личке с ботом «📱 Отправить мой номер».", true);
+      }
+    } catch (e) {
+      if (!quiet) toast(e.message, true);
+    }
+  }
+  async function phoneRequest() {
+    const b = $("phone-req");
+    b.disabled = true;
+    try {
+      await call("phone_request", {});
+      $("phone-text").textContent = "Бот прислал вам сообщение в личку. Откройте диалог с ботом, нажмите «📱 Отправить мой номер» и вернитесь сюда — проверим сами.";
+      toast("Сообщение в личке — нажмите там кнопку");
+      if (phoneTimer) clearInterval(phoneTimer);
+      let n = 0;
+      phoneTimer = setInterval(() => {                     // две минуты ждём подтверждения
+        if (++n > 30 || $("v-post").hidden) { clearInterval(phoneTimer); phoneTimer = null; return; }
+        phoneCheck(true);
+      }, 4000);
+    } catch (e) {
+      toast(e.message, true);
+    }
+    b.disabled = false;
+  }
+
   async function postAction(p, action, btn) {
     if (btn) btn.disabled = true;
     try {
       await call("post_action", { chat: state.post.chat, id: p.id, action });
-      toast({ send: "Пост отправлен", stop: "Остановлен", unpost: "Удалён из канала", forget: "Убран из списка" }[action]);
+      toast({ send: pk().sent, stop: "Остановлен", unpost: pk().unposted, forget: "Убран из списка" }[action]);
     } catch (e) {
       toast(e.message, true);
     }
@@ -1603,6 +1675,8 @@
     $("post-repeat").addEventListener("change", postSync);
     $("post-send").addEventListener("click", postSend);
     $("post-reset").addEventListener("click", postResetForm);
+    $("phone-req").addEventListener("click", phoneRequest);
+    $("phone-check").addEventListener("click", () => phoneCheck(false));
     $("n-form").addEventListener("submit", (e) => { e.preventDefault(); const t = $("n-input").value; $("n-input").value = ""; sendCmd(t); });
     $("n-delete").addEventListener("click", deleteNet);
     $("n-silent").addEventListener("change", () => {
