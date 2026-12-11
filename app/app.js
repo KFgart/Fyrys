@@ -261,10 +261,10 @@
     photos: "До 10 фото в посте. Фото хранятся на серверах MAX, у бота — только ссылки на них. Перед загрузкой панель уменьшает фото (до 1600 точек по большей стороне), чтобы оно грузилось быстро.\n\nРазовые посты с фото — без ограничений. Повторяющиеся посты с фото — до 5 на аккаунт во всех ваших каналах и чатах; больше — с подпиской «Публикатор».",
     pub: "Подписка «Публикатор» — на ваш аккаунт, работает во всех каналах и чатах. Она увеличивает число повторяющихся постов с фото: без подписки 5, за 100 ирисок в неделю — 15, за 200 — 30, за 300 — 45, за 500 — 75. Разовые посты и посты без фото — без ограничений.\n\nОплата — ирисками с вашего баланса, на 7 дней; повторная покупка продлевает. Если сменить тариф, оставшиеся дни пересчитаются по цене в дни нового.\n\nЕсли подписка закончилась, а повторяющихся постов с фото больше лимита, самые новые из них замораживаются на неделю (не выходят). Продлите за эту неделю — они вернутся; не продлите — удалятся. За сутки до конца бот напомнит в личку.",
     phone: "Сообщения в чате бот отправляет от своего имени — участники видят их как сообщения бота. Чтобы за текст отвечал его автор, перед отправкой нужно один раз подтвердить номер телефона.\n\nБот пришлёт в личку кнопку «📱 Отправить мой номер». MAX отправит ваш контакт; бот принимает только ваш собственный (подделать чужой нельзя: в контакте MAX указан аккаунт владельца).\n\nНомер и ID аккаунта сохраняются только на случай жалобы на сообщение и никому не показываются — в панели виден в скрытом виде.",
-    postText: "Текст поста. Чтобы наложить ссылку на слово, выделите его и нажмите «🔗 Ссылка на текст» — подписчики увидят слово, а при нажатии откроется ссылка. «Ж» — жирный, «К» — курсив, «З» — зачёркнутый. Разметка — как в MAX: **жирный**, *курсив*, ~~зачёркнутый~~, [текст](ссылка). До 4000 символов.",
+    postText: "Всё, что вы набрали, сохраняется как черновик на этом устройстве: если случайно выйти, при следующем входе редактор восстановится. «Очистить» удаляет черновик.\n\nТекст поста. Чтобы наложить ссылку на слово, выделите его и нажмите «🔗 Ссылка на текст» — подписчики увидят слово, а при нажатии откроется ссылка. «Ж» — жирный, «К» — курсив, «З» — зачёркнутый. Разметка — как в MAX: **жирный**, *курсив*, ~~зачёркнутый~~, [текст](ссылка). До 4000 символов.",
     postBtns: "Кнопки-ссылки под постом: текст и адрес (https://…). До 12 кнопок, до 3 в одном ряду — отметьте «В один ряд с предыдущей». При нажатии кнопки у подписчика откроется ссылка.",
     postWhen: "«Сразу» — пост выйдет сейчас. «Запланировать» — в указанное время (по часам вашего устройства).\n\n«Повторять» — бот будет снова публиковать этот пост через выбранный промежуток, пока вы его не остановите. «Удалять прошлый» — перед новым выпуском бот удалит предыдущий такой пост, чтобы в канале не копились одинаковые.\n\nЕсли бот был выключен и пропустил время, пост выйдет при включении один раз, без «догоняния». Три неудачи подряд (например, у бота отобрали права) останавливают повтор.\n\nДля постов бот должен быть админом канала с правом писать. Публиковать можно с 5 ранга (настройка «посты в канал»).",
-    posts: "Запланированные и повторяющиеся посты (сообщения) и последние отправленные. «Изменить» — открыть пост в редакторе: можно поменять текст, кнопки и расписание. «Остановить» — запланированный не выйдет, повтор прекратится. «Удалить из канала» — убрать последний выпуск поста из канала.",
+    posts: "Запланированные и повторяющиеся посты (сообщения) и последние отправленные. «🚀 Отправить сейчас» — отправить отложенный сразу, не дожидаясь времени: разовый после этого считается отправленным, у повторяющегося расписание сохранится. «Изменить» — открыть пост в редакторе: можно поменять текст, кнопки и расписание. «Остановить» — запланированный не выйдет, повтор прекратится. «Удалить из канала» — убрать последний выпуск поста из канала.",
     links: "Бот удаляет сообщения со ссылками, которые здесь запрещены. «Сайты» — обычные ссылки (example.com, https://…), «Теги-ссылки» — упоминания каналов и ботов через @. Модераторов (ранг 1 и выше) запрет не касается.\n\nБелый список: домен разрешает любые ссылки на этот сайт (youtube.com — и короткие youtu.be), ссылка или @имя — только её саму.\n\nНаказание за запрещённую ссылку настраивается ниже, в «Наказаниях за события». Запрет меняют по настройке «настройка ссылок» (с 4 ранга), белый список — по «унб».",
     guard: "Защита от админов, которые захотят «снести» чат: лимиты в сутки на каждого админа (баны с киками и варны) и автоматическое снятие прав за массовые исключения. По умолчанию лимиты — 15% участников чата. Создателя чата всё это не касается.",
     limBan: "Сколько человек один админ может забанить и кикнуть за сутки. Баны и кики считаются вместе, массовые чистки («кик неактив» и другие) — тоже, по числу исключённых. Исключения кнопками самого MAX бот тоже считает.\n\nЕсли число никто не задавал, лимит — 15% участников чата. Бот пересчитывает его раз в сутки, когда в полночь обнуляются счётчики. Создатель чата без лимита.\n\nСнизить лимит можно по настройке «лимит банов» (с 5 ранга), поднять выше нынешнего — только создатель. Иначе админ мог бы сначала поднять себе лимит, а потом «снести» чат.",
@@ -1271,6 +1271,51 @@
     if (!state.post.id) $("post-title").textContent = pk().title;
   }
 
+  // Черновик: всё, что набрано в редакторе, сохраняется на этом устройстве (по чату) и возвращается при входе
+  const DRAFT_TTL = 14 * 86400e3;
+  let draftTimer = null, draftMute = false;
+  const draftKey = () => "fyrys-draft:" + state.post.chat;
+  function draftSave() {
+    if (draftMute || !state.post.chat) return;
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(() => {
+      const ps = state.post;
+      const d = { t: Date.now(), id: ps.id, text: $("post-text").value, when: ps.when, at: $("post-at").value,
+        repeat: $("post-repeat").value, del: $("post-del").checked, silent: $("post-silent").checked,
+        buttons: ps.buttons.map((b) => ({ text: b.text, url: b.url, same: !!b.same })),
+        photos: ps.photos.filter((p) => p.token).map((p) => ({ token: p.token, url: p.url || null, thumb: p.thumb || null })) };
+      const empty = !d.text.trim() && !d.buttons.length && !d.photos.length && !d.id;
+      try {
+        if (empty) localStorage.removeItem(draftKey()); else localStorage.setItem(draftKey(), JSON.stringify(d));
+      } catch (e) { /* место кончилось или приватный режим — черновик не сохраним */ }
+    }, 300);
+  }
+  function draftClear() {
+    clearTimeout(draftTimer);
+    try { localStorage.removeItem(draftKey()); } catch (e) { /* приватный режим */ }
+  }
+  function draftLoad() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(draftKey()) || "null"); } catch (e) { d = null; }
+    if (!d || Date.now() - (d.t || 0) > DRAFT_TTL) return false;
+    const ps = state.post;
+    draftMute = true;
+    ps.id = d.id || null;
+    $("post-text").value = d.text || "";
+    ps.when = d.when === "at" ? "at" : "now";
+    if (d.at) $("post-at").value = d.at;
+    $("post-repeat").value = String(d.repeat || 0);
+    $("post-del").checked = !!d.del;
+    $("post-silent").checked = !!d.silent;
+    ps.buttons = (d.buttons || []).map((b) => ({ text: b.text || "", url: b.url || "", same: !!b.same }));
+    ps.photos = (d.photos || []).map((p) => ({ token: p.token, url: p.url, thumb: p.thumb }));
+    $("post-title").textContent = ps.id ? `${pk().edit} №${ps.id}` : pk().title;
+    renderPhotos();
+    postSync();
+    draftMute = false;
+    return true;
+  }
+
   function postResetForm() {
     const ps = state.post;
     ps.id = null;
@@ -1288,6 +1333,7 @@
     $("post-title").textContent = pk().title;
     $("linkbar").hidden = true;
     postSync();
+    draftSave();
   }
   function toLocalInput(d) {
     const p = (n) => String(n).padStart(2, "0");
@@ -1303,7 +1349,10 @@
     if (state.post.chat !== id) {
       state.post.chat = id;
       if (!$("post-repeat").options.length) options($("post-repeat"), REPEATS, 0);
+      draftMute = true;
       postResetForm();
+      draftMute = false;
+      if (draftLoad()) toast("📝 Черновик восстановлен");
     }
     [["post-head", "postText"], ["btns-head", "postBtns"], ["when-head", "postWhen"], ["photos-head", "photos"],
       ["pub-head", "pub"]].forEach(([h, k]) => {
@@ -1378,20 +1427,20 @@
       const row = el("div", "pbtn");
       const t = el("input");
       t.type = "text"; t.placeholder = "Текст кнопки"; t.maxLength = 40; t.value = b.text;
-      t.addEventListener("input", () => { b.text = t.value; postPreview(); });
+      t.addEventListener("input", () => { b.text = t.value; postPreview(); draftSave(); });
       const u = el("input");
       u.type = "url"; u.placeholder = "https://…"; u.value = b.url;
-      u.addEventListener("input", () => { b.url = u.value; postPreview(); });
+      u.addEventListener("input", () => { b.url = u.value; postPreview(); draftSave(); });
       const x = el("button", "x", "✕");
       x.type = "button";
       x.setAttribute("aria-label", "Убрать кнопку");
-      x.addEventListener("click", () => { state.post.buttons.splice(i, 1); renderPostButtons(); postPreview(); });
+      x.addEventListener("click", () => { state.post.buttons.splice(i, 1); renderPostButtons(); postPreview(); draftSave(); });
       row.append(t, u, x);
       if (i > 0) {
         const l = el("label", "same");
         const c = el("input");
         c.type = "checkbox"; c.checked = !!b.same;
-        c.addEventListener("change", () => { b.same = c.checked; postPreview(); });
+        c.addEventListener("change", () => { b.same = c.checked; postPreview(); draftSave(); });
         l.append(c, el("span", null, "В один ряд с предыдущей"));
         row.append(l);
       }
@@ -1406,7 +1455,7 @@
     if (state.post.photos.length) {
       const g = el("div", "pv-photos");
       state.post.photos.forEach((p) => {
-        const src = p.local || p.url;
+        const src = p.local || p.thumb || p.url;
         if (src) { const im = el("img"); im.src = src; im.alt = ""; g.append(im); } else g.append(el("span", null, "📷"));
       });
       pv.prepend(g);
@@ -1428,6 +1477,7 @@
     $("post-at-box").hidden = ps.when !== "at";
     const rep = Number($("post-repeat").value);
     $("post-del-box").hidden = !rep;
+    draftSave();
     $("post-count").textContent = `${$("post-text").value.length} / 4000`;
     $("post-send").textContent = ps.id ? "Сохранить" : ps.when === "now" ? (rep ? pk().nowRep : pk().now) : "Запланировать";
     $("post-send").disabled = !ps.phoneOk;
@@ -1455,6 +1505,7 @@
     try {
       const r = await call("post_save", body);
       toast(ps.when === "now" ? pk().sent : `Запланировано на ${whenLocal(r.post.send_at)}`);
+      draftClear();
       postResetForm();
       loadPosts();
     } catch (e) {
@@ -1478,6 +1529,7 @@
     if (future) $("post-at").value = toLocalInput(new Date(p.send_at * 1000));
     $("post-title").textContent = `${pk().edit} №${p.id}`;
     postSync();
+    draftSave();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   async function loadPosts() {
@@ -1534,7 +1586,12 @@
     const ed = el("button", "btn small", "Изменить");
     ed.type = "button";
     ed.addEventListener("click", () => postEdit(p));
-    acts.append(ed, act("Отправить сейчас", "send"));
+    if (p.status === "scheduled" || p.status === "repeat") {
+      // отложенный — можно отправить сразу, не дожидаясь времени (у повторяющегося расписание сохранится)
+      acts.append(act("🚀 Отправить сейчас", "send", "primary"), ed);
+    } else {
+      acts.append(ed, act("Отправить ещё раз", "send"));
+    }
     if (p.status === "scheduled" || p.status === "repeat") acts.append(act("Остановить", "stop"));
     if (p.has_msg) acts.append(twoTap(pk().unpost, "Точно удалить?", () => postAction(p, "unpost")));
     if (p.status !== "scheduled" && p.status !== "repeat") acts.append(twoTap("Убрать из списка", "Точно убрать?", () => postAction(p, "forget")));
@@ -1548,12 +1605,12 @@
     box.textContent = "";
     state.post.photos.forEach((p, i) => {
       const d = el("div", "photo" + (p.token ? "" : " loading"));
-      if (p.local || p.url) { const im = el("img"); im.src = p.local || p.url; im.alt = "Фото " + (i + 1); d.append(im); }
+      if (p.local || p.thumb || p.url) { const im = el("img"); im.src = p.local || p.thumb || p.url; im.alt = "Фото " + (i + 1); d.append(im); }
       else d.append(el("span", null, "📷 " + (i + 1)));
       const x = el("button", "x", "✕");
       x.type = "button";
       x.setAttribute("aria-label", "Убрать фото");
-      x.addEventListener("click", () => { state.post.photos.splice(i, 1); renderPhotos(); postPreview(); });
+      x.addEventListener("click", () => { state.post.photos.splice(i, 1); renderPhotos(); postPreview(); draftSave(); });
       d.append(x);
       box.append(d);
     });
@@ -1570,7 +1627,11 @@
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
         let q = 0.85, data = c.toDataURL("image/jpeg", q);
         while (data.length > 2.5e6 && q > 0.4) { q -= 0.15; data = c.toDataURL("image/jpeg", q); }
-        resolve({ data, local: url });
+        const tk = Math.min(1, 200 / Math.max(img.width, img.height));        // миниатюра — для черновика
+        const t = document.createElement("canvas");
+        t.width = Math.max(1, Math.round(img.width * tk)); t.height = Math.max(1, Math.round(img.height * tk));
+        t.getContext("2d").drawImage(img, 0, 0, t.width, t.height);
+        resolve({ data, local: url, thumb: t.toDataURL("image/jpeg", 0.6) });
       };
       img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Не удалось открыть фото")); };
       img.src = url;
@@ -1587,9 +1648,11 @@
       try {
         const sh = await shrinkImage(f);
         item.local = sh.local;
+        item.thumb = sh.thumb;
         renderPhotos();
         const r = await call("photo_upload", { chat: ps.chat, data: sh.data });
         item.token = r.token;
+        draftSave();
       } catch (e) {
         ps.photos.splice(ps.photos.indexOf(item), 1);
         toast(e.message, true);
@@ -1785,12 +1848,13 @@
     $("post-btn").addEventListener("click", () => { if (state.chat) location.hash = "p=" + state.chat.chat.id; });
     document.querySelectorAll("#post-tools button").forEach((b) => b.addEventListener("click", () => toolClick(b.dataset.md)));
     $("linkbar").addEventListener("submit", insertLink);
-    $("post-text").addEventListener("input", () => { $("post-count").textContent = `${$("post-text").value.length} / 4000`; postPreview(); });
-    $("btn-add").addEventListener("click", () => { state.post.buttons.push({ text: "", url: "", same: false }); renderPostButtons(); postPreview(); });
+    $("post-text").addEventListener("input", () => { $("post-count").textContent = `${$("post-text").value.length} / 4000`; postPreview(); draftSave(); });
+    ["post-at", "post-del", "post-silent"].forEach((i) => $(i).addEventListener("change", draftSave));
+    $("btn-add").addEventListener("click", () => { state.post.buttons.push({ text: "", url: "", same: false }); renderPostButtons(); postPreview(); draftSave(); });
     document.querySelectorAll("#post-when button").forEach((b) => b.addEventListener("click", () => { state.post.when = b.dataset.w; postSync(); }));
     $("post-repeat").addEventListener("change", postSync);
     $("post-send").addEventListener("click", postSend);
-    $("post-reset").addEventListener("click", postResetForm);
+    $("post-reset").addEventListener("click", () => { draftClear(); postResetForm(); });
     $("phone-req").addEventListener("click", phoneRequest);
     $("photo-input").addEventListener("change", (e) => { addPhotos(e.target.files); e.target.value = ""; });
     $("pub-btn").addEventListener("click", () => { $("pub-card").hidden = !$("pub-card").hidden; });
