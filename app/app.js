@@ -49,6 +49,7 @@
     if (!r.ok) {
       const err = new Error(j.error || "Бот не ответил — попробуйте через минуту.");
       err.relogin = !!j.relogin;
+      err.data = j;
       throw err;
     }
     return j;
@@ -67,12 +68,19 @@
   }
 
   // ---------- Вход ----------
-  function showLogin(text, withBot) {
+  function showLogin(text, withBot, sub) {
     show("login");
     $("login-text").textContent = text;
     const b = $("login-bot");
-    b.hidden = !(withBot && cfg.botUrl);
+    b.hidden = !(withBot && cfg.botUrl) || !!sub;
     if (cfg.botUrl) b.href = cfg.botUrl;
+    // вход только для подписчиков канала бота: кнопка «Открыть канал» и «Я подписался — войти»
+    $("sub-box").hidden = !sub;
+    if (sub) {
+      const a = $("sub-open");
+      a.hidden = !sub.channel_url;
+      if (sub.channel_url) a.href = sub.channel_url;
+    }
   }
   // quiet — вход в фоне (открыта вкладка «Курс» или «Furs AI»): при ошибке экран входа не показываем
   async function login(quiet) {
@@ -105,7 +113,8 @@
       return true;
     } catch (e) {
       state.loginError = e.message;
-      if (!quiet) showLogin(e.message, true);
+      state.loginSub = e.data && e.data.need_sub ? e.data : null;
+      if (!quiet) showLogin(e.message, true, state.loginSub);
       return false;
     }
   }
@@ -263,6 +272,7 @@
     ev_dice: "Что получает проигравший в кубах. Стандартно — ничего. Та же настройка, что команда «кубы исход кик».",
     ev_roulette: "Что получает участник, которому в «русской рулетке» выпал патрон. Стандартно — кик. Если у бота нет права исключать участников, игрок «оказывается бессмертным». Та же настройка, что команда «рулетка исход …».",
     antispam: "Наказывает только тех, кто спамит (как команда «+антиспам»):\n• сообщения — не больше 20 в минуту от участника, лишние удаляются; за превышение — бан, если наказание за медленный режим раньше не задавали;\n• стикеры — не больше 5 подряд, за лишние — варн, если наказание раньше не задавали.\n\nУже настроенное строже антиспам не ослабляет, выключение возвращает прежние настройки. Модераторов это не касается.",
+    blacklist: "Общий чёрный список спамеров для всех чатов бота (как SCAM-база Ириса). Попадают те, кого забанили минимум в 3 чатах у разных владельцев. Бан засчитывается, только если чат от 150 участников и активный (как для майнинга), а человек сам вошёл в чат по ссылке и был в нём во время бана.\n\nВключён во всех чатах по умолчанию: таких участников бот исключает при входе и при первом сообщении. Модераторов не трогает. Выключить в чате — здесь или командой «-черный список» («-чс»). Исключение для одного участника — «антиспам исключение @ID».\n\nВыйти из списка человек может сам, за ириски: «выйти из чс» в личке бота — 50 🍬, потом 100, и каждый раз на 50 больше.",
     antiraid: "Отдельная защита от рейда (как команда «+антирейд»). Если за минуту в чат войдёт столько человек, сколько указано (по умолчанию 10), на 10 минут каждому новичку применяется «Вход во время рейда» — стандартно мут на 10 минут (меняется ниже, в «Наказаниях за события»). Приветствия и награды за приглашения в это время не идут, создателю приходит сообщение в личку. Закончить рейд раньше — команда «-рейд».\n\nЕсли ждёте честный наплыв людей (например, купили рекламу чата), антирейд лучше не включать: от спамеров защитит антиспам, а обычных новичков никто не тронет.",
     ev_raid: "Что получает новичок, который вошёл во время рейда (нужен включённый «Антиспам и антирейд»). Стандартно — мут на 10 минут: в MAX это значит, что бот удаляет все его сообщения. Можно поставить кик или бан — тогда рейдеры сразу вылетят. Работает, только когда включён «Антирейд». Это триггер «рейд» («+триггер рейд»).",
     photos: "До 10 фото в посте. Фото хранятся на серверах MAX, у бота — только ссылки на них. Перед загрузкой панель уменьшает фото (до 1600 точек по большей стороне), чтобы оно грузилось быстро.\n\nРазовые посты с фото — без ограничений. Повторяющиеся посты с фото — до 5 на аккаунт во всех ваших каналах и чатах; больше — с подпиской «Публикатор».",
@@ -409,7 +419,7 @@
     box.textContent = "";
     box.append(secHead("Фильтры", "flt"));
     if (!j.can_edit) box.append(el("p", "note", `Только просмотр — менять фильтры можно с ${j.edit_rank} ранга.`));
-    if (j.antispam) box.append(antispamCard(j.antispam), antiraidCard(j.antispam));
+    if (j.antispam) box.append(antispamCard(j.antispam), antiraidCard(j.antispam), blacklistCard(j.antispam));
     FLT.forEach((f) => box.append(fltCard(f, j.filters[f[0]], j.can_edit)));
     if (j.links) box.append(linksCard(j.links));
     if (j.guard) {
@@ -504,6 +514,19 @@
       : "Выключен. Включите — бот ограничит флуд и стикеры и накажет только тех, кто спамит."));
     if (a.can_edit) on.addEventListener("change", () => saveAntispam(card, { on: on.checked }, antispamCard));
     else card.append(el("p", "desc", a.edit_rank > 6 ? "Менять: отключено в этом чате." : `Менять: с ${a.edit_rank} ранга.`));
+    return card;
+  }
+  function blacklistCard(a) {
+    const card = el("div", "fcard as");
+    const top = el("div", "top");
+    const name = el("div", "name");
+    name.append(el("b", null, "🆘 Чёрный список спамеров"), qBtn("blacklist", () => top));
+    top.append(name);
+    const on = asSwitch(top, "Чёрный список", a.blacklist, a.can_edit);
+    card.append(top, el("p", "desc", a.blacklist
+      ? `Включён: тех, кого забанили во многих активных чатах бота, бот исключает сразу. В списке: ${a.blacklist_n}.`
+      : "Выключен: участников из чёрного списка бот в этом чате не трогает."));
+    if (a.can_edit) on.addEventListener("change", () => saveAntispam(card, { blacklist: on.checked }, blacklistCard));
     return card;
   }
   function antiraidCard(a) {
@@ -1855,7 +1878,7 @@
     if (h === "#ai") return openAi();
     if (!(await ensureLogin())) {
       // вход шёл в фоне (без экрана входа) и не удался — показываем причину
-      if ($("v-login").hidden && !/^#(kurs|ai)$/.test(location.hash)) showLogin(state.loginError || "Не удалось войти.", true);
+      if ($("v-login").hidden && !/^#(kurs|ai)$/.test(location.hash)) showLogin(state.loginError || "Не удалось войти.", true, state.loginSub);
       return;
     }
     const m = /^#c=(-?\d{1,19})$/.exec(location.hash);
@@ -1905,6 +1928,17 @@
     window.addEventListener("scroll", () => { if ($("v-kurs").hidden) onScrollY(window.scrollY); }, { passive: true });
     // «Назад» — всегда к списку чатов: панель могли открыть сразу на чате (кнопкой из чата), и истории позади нет
     $("back").addEventListener("click", goBack);
+    $("sub-open").addEventListener("click", (e) => {
+      const u = $("sub-open").href;
+      if (WA && /^https:\/\/max\.ru\//.test(u)) { e.preventDefault(); openMax(u); }
+    });
+    $("sub-check").addEventListener("click", async () => {
+      const b = $("sub-check");
+      b.disabled = true;
+      $("login-text").textContent = "Проверяем подписку…";
+      if (await ensureLogin(false)) route();
+      b.disabled = false;
+    });
     $("net-form").addEventListener("submit", createNet);
     $("post-btn").addEventListener("click", () => { if (state.chat) location.hash = "p=" + state.chat.chat.id; });
     document.querySelectorAll("#post-tools button").forEach((b) => b.addEventListener("click", () => toolClick(b.dataset.md)));

@@ -299,3 +299,4 @@ form.inline .btn { padding: 10px 16px; cursor: pointer; }
 .cmd-info { margin: 6px 0 0; padding: 7px 9px; border-radius: 9px; background: var(--accent-soft); color: var(--ink);
   font-size: 13px; line-height: 1.4; font-weight: 400; white-space: normal; }
 .cmd .txt b .q.info { vertical-align: 1px; }
+.center-actions { justify-content: center; }
