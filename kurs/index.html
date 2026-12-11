@@ -166,6 +166,16 @@
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Сделки</button>
   </nav>
 
+  <!-- Пока идёт обновление: показывается при каждом входе, закрывается кнопкой «Ок» -->
+  <div class="modal" id="dev-notice" hidden>
+    <div class="modal-card dev-card" role="dialog" aria-modal="true" aria-labelledby="dev-title">
+      <div class="dev-icon">🚧</div>
+      <h2 id="dev-title">Обновление в разработке</h2>
+      <p>Сейчас ириски можно добывать только командой <code>майнинг</code> — она доступна админам чатов.</p>
+      <div class="modal-btns one"><button type="button" class="btn" id="dev-ok">Ок</button></div>
+    </div>
+  </div>
+
   <div class="modal" id="locked-info" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="locked-title">
       <h2 id="locked-title">🔒 Заблокированные монеты</h2>

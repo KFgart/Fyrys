@@ -547,6 +547,16 @@
     if (e.origin === location.origin && e.data && e.data.type === "fyrys-session") refreshMe();
   });
   $("locked-ok").addEventListener("click", closeLocked);
+  // «Обновление в разработке»: при каждом входе, до нажатия «Ок» (в этой вкладке)
+  let devSeen = false;
+  try { devSeen = sessionStorage.getItem("fyrys-dev-ok") === "1"; } catch (e) { /* приватный режим */ }
+  if (!devSeen) {
+    $("dev-notice").hidden = false;
+  }
+  $("dev-ok").addEventListener("click", () => {
+    $("dev-notice").hidden = true;
+    try { sessionStorage.setItem("fyrys-dev-ok", "1"); } catch (e) { /* приватный режим */ }
+  });
   $("locked-info").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeLocked(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("locked-info").hidden) closeLocked(); });
   ["l-bot", "b-buy", "b-sell", "locked-bot"].forEach((id) => {

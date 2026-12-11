@@ -84,8 +84,8 @@
       history.replaceState(null, "", window.location.pathname + window.location.hash);   // ссылку из адреса убираем
     } else if (WA && WA.initData) {
       body = { init_data: WA.initData };
-    } else if (/WebAppData=/.test(window.location.hash)) {
-      body = { init_data: window.location.hash.slice(1) };
+    } else if (state.launchFragment) {
+      body = { init_data: state.launchFragment };     // данные запуска из адреса (#WebAppData=…)
     }
     if (!body) {
       state.loginError = "Откройте панель из бота: напишите ему в личку «панель». В MAX нажмите «🛠 Открыть панель», " +
@@ -97,7 +97,10 @@
       state.session = await api("login", body);
       sess.set(state.session);
       // открыли кнопкой «🛠 Открыть панель» из чата — сразу этот чат
-      if (state.session.open && !location.hash) history.replaceState(null, "", "#c=" + state.session.open);
+      // (если человек уже не выбрал раздел сам: чат, «Курс» или «Furs AI»)
+      if (state.session.open && !/^#(c=-?\d{1,19}|kurs|ai)$/.test(location.hash)) {
+        history.replaceState(null, "", "#c=" + state.session.open);
+      }
       notifyKurs();
       return true;
     } catch (e) {
@@ -300,6 +303,8 @@
   }
 
   // ---------- Запуск ----------
+  // Разделы панели в адресе: пусто (список), #c=<чат>, #kurs, #ai. Всё остальное после «#» — не наше.
+  const isRoute = (h) => /^(#?|#c=-?\d{1,19}|#kurs|#ai)$/.test(h || "");
   let loginWait = null;
   async function ensureLogin(quiet) {
     if (state.session) return true;
@@ -381,12 +386,23 @@
     window.addEventListener("hashchange", route);
 
     if (!API) { showLogin("Панель ещё не подключена к боту.", false); return; }
+    // MAX передаёт данные запуска в адресе после «#» (WebAppData=…, WebAppStartParam=…). Раньше панель считала это
+    // «уже открытым разделом» и не переходила в чат из кнопки — показывала общий список. Теперь данные запуска
+    // разбираются отдельно, а в адресе остаётся только раздел панели.
+    const launch = /WebApp/.test(location.hash) ? new URLSearchParams(location.hash.slice(1)) : new URLSearchParams("");
+    if (launch.get("WebAppData")) state.launchFragment = location.hash.slice(1);
+    const param = (text, key) => { try { return new URLSearchParams(text || "").get(key) || ""; } catch (e) { return ""; } };
+    const sp = [WA && WA.initDataUnsafe && WA.initDataUnsafe.start_param, param(WA && WA.initData, "start_param"),
+      launch.get("WebAppStartParam"), param(launch.get("WebAppData"), "start_param"),
+      new URLSearchParams(location.search).get("WebAppStartParam")]
+      .map((v) => String(v || "")).find((v) => /^c-?\d{1,19}$/.test(v)) || "";
+    if (!isRoute(location.hash)) history.replaceState(null, "", location.pathname + location.search + (sp ? "#c=" + sp.slice(1) : ""));
+    else if (sp && !location.hash) history.replaceState(null, "", "#c=" + sp.slice(1));
+    // Сохранённая сессия — только если панель открыл тот же человек (на устройстве могли сменить аккаунт MAX)
     const saved = sess.get();
     const hasLink = new URLSearchParams(window.location.search).get("t");
-    if (saved && saved.s && !hasLink) state.session = saved;
-    // Кнопка из чата передаёт чат в параметре запуска: «c-123…». Сессия уже есть — откроем его и без нового входа
-    const sp = WA && WA.initDataUnsafe && String(WA.initDataUnsafe.start_param || "");
-    if (sp && /^c-?\d{1,19}$/.test(sp) && !location.hash) history.replaceState(null, "", "#c=" + sp.slice(1));
+    const who = WA && WA.initDataUnsafe && WA.initDataUnsafe.user && String(WA.initDataUnsafe.user.id || "");
+    if (saved && saved.s && !hasLink && (!who || !saved.user || saved.user.id === who)) state.session = saved;
     // Открыли сразу «Курс» или «Furs AI» — входим в фоне: на странице курса будут баланс и результат покупок
     if (!state.session && /^#(kurs|ai)$/.test(location.hash)) ensureLogin(true);
     route();

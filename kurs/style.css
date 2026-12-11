@@ -225,3 +225,9 @@ table.grid { width: 100%; border-collapse: collapse; font-variant-numeric: tabul
 
 /* ---------- Внутри панели администратора (?embed=1) ---------- */
 .embed .top { display: none; }
+
+/* ---------- «Обновление в разработке» ---------- */
+.dev-card { text-align: center; }
+.dev-icon { font-size: 44px; line-height: 1; margin-bottom: 6px; }
+.modal-btns.one { grid-template-columns: 1fr; }
+#dev-ok { background: var(--accent); border-color: var(--accent); color: #fff; cursor: pointer; }
