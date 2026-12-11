@@ -208,7 +208,46 @@
     $("owner-box").hidden = !d.can_set_silent;
     $("silent-rank").value = String(d.silent_rank);
     renderCmds();
+    const acc = $("sec-access");
+    if (!acc.querySelector(".sec-head")) acc.prepend(secHead("Доступ команд", "access"));
     setSection("access");
+  }
+
+  // ---------- Справка «?»: нажали — под пунктом раскрывается пояснение, ещё раз — скрывается ----------
+  const HELP = {
+    access: "С какого ранга работает команда в этом чате. «Всем» — любой участник; «С N ранга» — модераторы этого ранга и выше; «Выключена» — никто, даже создатель; «По умолч.» — стандартное значение бота. ✓ — команда доступна вам. «Лично открыта/закрыта» — личный доступ (ЛДК): он важнее ранга. Менять доступ можно с 5 ранга.",
+    logs: "ДК — кто и что менял в доступе команд, фильтрах и наказаниях (с 5 ранга, как «лог дк»). Баны, муты, кики — журнал наказаний: кому, кто, за что и до какого времени, вместе с разбанами и размутами. Видно с 1 ранга (настройка «логи наказаний»). Журнал ведётся с обновления бота, более ранних наказаний в нём нет.",
+    flt: "Фильтры удаляют сообщения-нарушения и наказывают нарушителя. Модераторов (ранг 1 и выше) фильтры не трогают. Менять фильтры и наказания можно с 4 ранга (настройка «унб»). Каждое изменение бот пишет в чат и в «лог дк».",
+    admins: "Список модерации чата. Снимать можно только админов с рангом ниже вашего — с 4 ранга (настройка «снятие админов в панели»). Снятый получает ранг 0; бот пишет об этом в чат, в «модер лог» остаётся запись. Чтобы не снять случайно, кнопку нужно нажать дважды.",
+    silent: "Если включено, бот не напишет в чат о ваших изменениях из панели. В «лог дк» они всё равно попадут — с пометкой «тихо». Доступно с ранга, который выбрал создатель чата.",
+    silentRank: "Создатель решает, кто может менять настройки без сообщения в чат: с 5 ранга, только создатель или никто — тогда бот пишет в чат о каждом изменении.",
+    caps: "Сообщение считается капсом, если в нём не меньше указанного процента заглавных букв, а всего букв — не меньше «от букв». Пример: 70% и от 6 букв — «ВСЕМ ПРИВЕТ» удалится, «ОК» — нет: в нём всего 2 буквы.",
+    stickers: "N = 1 — удаляется любой стикер. N = 3 — подряд можно 2 стикера, третий подряд удаляется. «Подряд» сбрасывается, когда человек пишет обычное сообщение, и через час.",
+    voice: "Удаляются голосовые сообщения и кружки (в MAX это аудио- и видеосообщения).",
+    mat: "Удаляются сообщения с матом. Бот узнаёт и замаскированные слова: латинские буквы вместо русских, растянутые и повторённые буквы.",
+    slow: "Каждому участнику — не больше N сообщений за указанное число секунд, лишние удаляются. Пример: 3 за 60 — четвёртое сообщение в течение минуты удалится. Модераторов режим не касается.",
+    punish: "Что делать с нарушителем, кроме удаления сообщения. «Только удалить» — без наказания. Варн — предупреждение; при лимите варнов чата — бан или то, что задано триггером «варнлимит». Мут — бот удаляет все сообщения человека весь срок. Кик — исключение из чата (вернуться можно по ссылке). Бан — исключение без возможности вернуться на срок или навсегда.\n\n«После скольких нарушений» — наказание срабатывает на N-м нарушении за выбранный период, до этого сообщения просто удаляются. После наказания счёт начинается заново. При 1 — наказание за каждое нарушение (но не чаще раза в 30 секунд).\n\nЭто тот же триггер, что задаётся командой «+триггер капс» («стикеры», «гс», «маты», «мр»).",
+  };
+  function qBtn(key, after) {
+    const b = el("button", "q", "?");
+    b.type = "button";
+    b.setAttribute("aria-label", "Подробнее");
+    let box = null;
+    b.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (box) { box.remove(); box = null; b.classList.remove("on"); return; }
+      box = el("p", "help", HELP[key]);
+      (typeof after === "function" ? after() : after || b.parentElement).after(box);
+      b.classList.add("on");
+    });
+    return b;
+  }
+  function secHead(title, key) {
+    const h = el("div", "sec-head");
+    h.append(el("b", null, title));
+    h.append(qBtn(key, () => h));
+    return h;
   }
 
   // ---------- Разделы чата: доступ команд, логи, фильтры, админы ----------
@@ -248,7 +287,7 @@
       return;
     }
     if (kind !== state.logKind || state.section !== "logs") return;      // пока грузили, переключили раздел
-    if (reset) box.textContent = "";
+    if (reset) { box.textContent = ""; box.append(secHead("Логи", "logs")); }
     if (reset && !j.items.length) box.append(el("p", "note", "Пока пусто."));
     j.items.forEach((i) => box.append(logRow(i, kind)));
     state.logOffset += j.items.length;
@@ -293,16 +332,17 @@
     }
     state.flt = j;
     box.textContent = "";
-    box.append(el("p", "note", j.can_edit
-      ? "Нарушителю — удаление сообщения и варн. Наказание меняется триггерами в чате: «+триггер капс», «стикеры», «гс», «маты», «мр». Модераторов фильтры не трогают."
-      : `Только просмотр — менять фильтры можно с ${j.edit_rank} ранга.`));
+    box.append(secHead("Фильтры", "flt"));
+    if (!j.can_edit) box.append(el("p", "note", `Только просмотр — менять фильтры можно с ${j.edit_rank} ранга.`));
     FLT.forEach((f) => box.append(fltCard(f, j.filters[f[0]], j.can_edit)));
   }
   function fltCard(f, v, canEdit) {
     const [key, title, desc, params] = f;
     const card = el("div", "fcard");
     const top = el("div", "top");
-    top.append(el("b", null, title));
+    const name = el("div", "name");
+    name.append(el("b", null, title), qBtn(key, () => top));
+    top.append(name);
     const sw = el("label", "switch");
     const on = el("input");
     on.type = "checkbox";
@@ -332,8 +372,88 @@
       box.hidden = !v.on;
       card.append(box);
     }
+    if (v.on && state.flt.punish && state.flt.punish[key]) card.append(punishBox(f, state.flt.punish[key], canEdit, card));
     on.addEventListener("change", () => saveFilter(f, on.checked, inputs, card));
     return card;
+  }
+
+  // Наказание за фильтр: что сделать и после скольких нарушений за период
+  const PUNISH_KINDS = [["none", "Только удалить сообщение"], ["warn", "Варн"], ["mute", "Мут"], ["kick", "Кик"], ["ban", "Бан"]];
+  const MUTE_SECS = [[0, "срок по умолчанию чата"], [300, "5 минут"], [600, "10 минут"], [1800, "30 минут"], [3600, "1 час"],
+    [10800, "3 часа"], [43200, "12 часов"], [86400, "1 день"], [259200, "3 дня"], [604800, "7 дней"], [2592000, "30 дней"]];
+  const BAN_SECS = [[0, "навсегда"], [3600, "1 час"], [86400, "1 день"], [259200, "3 дня"], [604800, "7 дней"], [2592000, "30 дней"]];
+  const WINS = [[600, "10 минут"], [3600, "час"], [86400, "сутки"], [604800, "неделю"]];
+  function options(sel, list, value) {
+    sel.textContent = "";
+    let found = false;
+    list.forEach(([v, label]) => {
+      const o = el("option", null, label);
+      o.value = String(v);
+      sel.append(o);
+      if (String(v) === String(value)) found = true;
+    });
+    if (!found && value) {                         // срок, заданный командой, которого нет в списке
+      const o = el("option", null, Math.round(value / 60) + " мин");
+      o.value = String(value);
+      sel.append(o);
+    }
+    sel.value = String(value);
+  }
+  function punishBox(f, p, canEdit, card) {
+    const box = el("div", "punish");
+    const head = el("div", "phead");
+    head.append(el("b", null, "Наказание"), qBtn("punish", () => head));
+    box.append(head);
+    const row = el("div", "params");
+    const kindL = el("label", null, "Что сделать");
+    const kind = el("select");
+    options(kind, PUNISH_KINDS, p.kind);
+    kindL.append(kind);
+    const secL = el("label", null, "Срок");
+    const sec = el("select");
+    secL.append(sec);
+    const nL = el("label", null, "После нарушений");
+    const n = el("input");
+    n.type = "number"; n.min = 1; n.max = 20; n.value = p.n; n.inputMode = "numeric";
+    nL.append(n);
+    const winL = el("label", null, "За период");
+    const win = el("select");
+    options(win, WINS, p.win);
+    winL.append(win);
+    [kind, sec, n, win].forEach((x) => { x.disabled = !canEdit; });
+    const sync = () => {
+      const k = kind.value;
+      secL.hidden = k !== "mute" && k !== "ban";
+      if (!secL.hidden) options(sec, k === "ban" ? BAN_SECS : MUTE_SECS, k === p.kind ? p.sec : 0);
+      nL.hidden = k === "none";
+      winL.hidden = k === "none" || Number(n.value) <= 1;
+    };
+    kind.addEventListener("change", sync);
+    n.addEventListener("input", () => { winL.hidden = kind.value === "none" || Number(n.value) <= 1; });
+    sync();
+    row.append(kindL, secL, nL, winL);
+    if (canEdit) {
+      const b = el("button", "btn small", "Сохранить");
+      b.type = "button";
+      b.addEventListener("click", () => savePunish(f, { kind: kind.value, sec: Number(sec.value || 0), n: Number(n.value),
+        win: Number(win.value) }, card));
+      row.append(b);
+    }
+    box.append(row, el("p", "desc", "Сейчас: " + p.text + (p.multi ? " (несколько действий заданы командой — сохранение заменит их одним)" : "")));
+    return box;
+  }
+  async function savePunish(f, body, card) {
+    const key = f[0];
+    card.classList.add("saving");
+    try {
+      const r = await call("filter_punish", Object.assign({ chat: state.chat.chat.id, what: key,
+        silent: !!(state.flt.can_silent && $("silent").checked) }, body));
+      state.flt.punish[key] = r.punish;
+      toast(r.notified ? "Сохранено — бот напишет об этом в чат" : "Сохранено");
+    } catch (e) {
+      toast(e.message, true);
+    }
+    card.replaceWith(fltCard(f, state.flt.filters[key], state.flt.can_edit));
   }
   async function saveFilter(f, on, inputs, card) {
     const key = f[0];
@@ -363,6 +483,7 @@
       return;
     }
     box.textContent = "";
+    box.append(secHead("Админы", "admins"));
     box.append(el("p", "note", j.can_remove
       ? "Вы можете снимать админов младше вас по рангу. Бот напишет об этом в чат."
       : `Снимать младших админов можно с ${j.remove_rank} ранга.`));
@@ -554,6 +675,8 @@
     // «Назад» — всегда к списку чатов: панель могли открыть сразу на чате (кнопкой из чата), и истории позади нет
     $("back").addEventListener("click", () => { location.hash = ""; });
     $("q").addEventListener("input", renderCmds);
+    $("silent-box").querySelector("span:last-child").append(" ", qBtn("silent", () => $("silent-box")));
+    document.querySelector('label[for="silent-rank"]').append(" ", qBtn("silentRank", () => document.querySelector('label[for="silent-rank"]')));
     document.querySelectorAll("#sections button").forEach((b) => b.addEventListener("click", () => setSection(b.dataset.sec)));
     document.querySelectorAll("#log-kinds button").forEach((b) => b.addEventListener("click", () => {
       state.logKind = b.dataset.k;

@@ -174,3 +174,20 @@ main.full { max-width: none; padding: 0; }
 .adm .ava { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff;
   font-weight: 800; flex: none; }
 .saving { opacity: .6; pointer-events: none; }
+
+/* ---------- Справка «?» и наказание за фильтр ---------- */
+.q { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--bg);
+  color: var(--muted); font-size: 12.5px; font-weight: 800; line-height: 20px; cursor: pointer; flex: none;
+  vertical-align: middle; }
+.q.on, .q:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.help { margin: 8px 0 4px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); color: var(--ink);
+  font-size: 13.5px; line-height: 1.45; white-space: pre-line; }
+.sec-head { display: flex; align-items: center; gap: 8px; margin: 2px 4px 0; }
+.sec-head b { font-size: 15px; }
+.fcard .top .name { display: flex; align-items: center; gap: 8px; }
+.punish { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
+.punish .phead { display: flex; align-items: center; gap: 8px; }
+.punish select { width: auto; min-width: 120px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px;
+  background: var(--bg); }
+#sec-access .sec-head { margin-bottom: 8px; }
+.fcard .params input, .punish select { color: var(--ink); }
