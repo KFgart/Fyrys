@@ -191,3 +191,5 @@ main.full { max-width: none; padding: 0; }
   background: var(--bg); }
 #sec-access .sec-head { margin-bottom: 8px; }
 .fcard .params input, .punish select { color: var(--ink); }
+.sec-head.gap { margin-top: 16px; }
+.punish select { max-width: 100%; }

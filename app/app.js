@@ -226,6 +226,12 @@
     voice: "Удаляются голосовые сообщения и кружки (в MAX это аудио- и видеосообщения).",
     mat: "Удаляются сообщения с матом. Бот узнаёт и замаскированные слова: латинские буквы вместо русских, растянутые и повторённые буквы.",
     slow: "Каждому участнику — не больше N сообщений за указанное число секунд, лишние удаляются. Пример: 3 за 60 — четвёртое сообщение в течение минуты удалится. Модераторов режим не касается.",
+    events: "Что бот делает с участником после события в чате. Это те же триггеры, что задаются командами «+триггер ссылки», «+триггер варнлимит», «дуэль исход …», «кубы исход …», «рулетка исход …».\n\n«Стандартно» — убрать настройку и вернуть то, что бот делает по умолчанию (написано в списке). Варн — предупреждение; на лимите варнов срабатывает пункт «Лимит варнов». Мут — бот удаляет все сообщения человека весь срок. Кик — исключение из чата (вернуться можно по ссылке; в канале вместо кика — мут на 10 минут). Бан — исключение без возможности вернуться на срок или навсегда.\n\nМодераторов (ранг 1 и выше) эти наказания не трогают. Менять — с 4 ранга: ссылки, лимит варнов и рулетку — по настройке «унб», дуэль и кубы — по «исход дуэли» и «исход кубов». Каждое изменение бот пишет в чат и в «лог дк».",
+    ev_links: "Срабатывает, когда бот удаляет ссылку, запрещённую в чате (командами «-ссылки», «-сайты», «-теги»; ссылки из белого списка не считаются). Стандартно сообщение только удаляется.\n\n«После нарушений» — наказание на N-й удалённой ссылке за выбранный период, до этого ссылки просто удаляются. После наказания счёт начинается заново. При 1 — наказание за каждую ссылку.\n\nЕсли включён старый лимит ссылок (команда «ссылки лимит 3»), он работает отдельно и банит по своим правилам — об этом написано под пунктом.",
+    ev_warnlimit: "Срабатывает, когда участник набирает лимит варнов (лимит меняется командой «варны лимит 3»). Варны при этом сбрасываются.\n\nСтандартно — бан на срок из настроек варнов («варны чс 7 дней»; если срок не задан — навсегда). Здесь можно заменить его на мут, кик, бан на другой срок или «Только сбросить варны» — без наказания. Варн выбрать нельзя: он снова считался бы к лимиту.",
+    ev_duel: "Что получает проигравший в дуэли. Стандартно — ничего, игра просто на интерес. Та же настройка, что команда «дуэль исход мут 10 минут».",
+    ev_dice: "Что получает проигравший в кубах. Стандартно — ничего. Та же настройка, что команда «кубы исход кик».",
+    ev_roulette: "Что получает участник, которому в «русской рулетке» выпал патрон. Стандартно — кик. Если у бота нет права исключать участников, игрок «оказывается бессмертным». Та же настройка, что команда «рулетка исход …».",
     punish: "Что делать с нарушителем, кроме удаления сообщения. «Только удалить» — без наказания. Варн — предупреждение; при лимите варнов чата — бан или то, что задано триггером «варнлимит». Мут — бот удаляет все сообщения человека весь срок. Кик — исключение из чата (вернуться можно по ссылке). Бан — исключение без возможности вернуться на срок или навсегда.\n\n«После скольких нарушений» — наказание срабатывает на N-м нарушении за выбранный период, до этого сообщения просто удаляются. После наказания счёт начинается заново. При 1 — наказание за каждое нарушение (но не чаще раза в 30 секунд).\n\nЭто тот же триггер, что задаётся командой «+триггер капс» («стикеры», «гс», «маты», «мр»).",
   };
   function qBtn(key, after) {
@@ -335,6 +341,12 @@
     box.append(secHead("Фильтры", "flt"));
     if (!j.can_edit) box.append(el("p", "note", `Только просмотр — менять фильтры можно с ${j.edit_rank} ранга.`));
     FLT.forEach((f) => box.append(fltCard(f, j.filters[f[0]], j.can_edit)));
+    if (j.events) {
+      const h = secHead("Наказания за события", "events");
+      h.classList.add("gap");
+      box.append(h);
+      EVENTS.forEach((e) => { if (j.events[e[0]]) box.append(evCard(e, j.events[e[0]])); });
+    }
   }
   function fltCard(f, v, canEdit) {
     const [key, title, desc, params] = f;
@@ -372,7 +384,10 @@
       box.hidden = !v.on;
       card.append(box);
     }
-    if (v.on && state.flt.punish && state.flt.punish[key]) card.append(punishBox(f, state.flt.punish[key], canEdit, card));
+    if (v.on && state.flt.punish && state.flt.punish[key]) {
+      card.append(punishBox(state.flt.punish[key], canEdit, (body) => savePunish(f, body, card),
+        { kinds: PUNISH_KINDS, count: true }));
+    }
     on.addEventListener("change", () => saveFilter(f, on.checked, inputs, card));
     return card;
   }
@@ -399,15 +414,17 @@
     }
     sel.value = String(value);
   }
-  function punishBox(f, p, canEdit, card) {
+  // opt.kinds — варианты «что сделать», opt.count — можно ли «после N нарушений», opt.std — есть «Стандартно»
+  function punishBox(p, canEdit, save, opt) {
     const box = el("div", "punish");
     const head = el("div", "phead");
-    head.append(el("b", null, "Наказание"), qBtn("punish", () => head));
+    head.append(el("b", null, "Наказание"));
+    if (opt.help !== false) head.append(qBtn("punish", () => head));
     box.append(head);
     const row = el("div", "params");
     const kindL = el("label", null, "Что сделать");
     const kind = el("select");
-    options(kind, PUNISH_KINDS, p.kind);
+    options(kind, opt.kinds, opt.value || (opt.std && !p.custom ? "default" : p.kind));
     kindL.append(kind);
     const secL = el("label", null, "Срок");
     const sec = el("select");
@@ -421,26 +438,71 @@
     options(win, WINS, p.win);
     winL.append(win);
     [kind, sec, n, win].forEach((x) => { x.disabled = !canEdit; });
+    const passive = (k) => k === "none" || k === "default";
     const sync = () => {
       const k = kind.value;
       secL.hidden = k !== "mute" && k !== "ban";
       if (!secL.hidden) options(sec, k === "ban" ? BAN_SECS : MUTE_SECS, k === p.kind ? p.sec : 0);
-      nL.hidden = k === "none";
-      winL.hidden = k === "none" || Number(n.value) <= 1;
+      nL.hidden = !opt.count || passive(k);
+      winL.hidden = nL.hidden || Number(n.value) <= 1;
     };
     kind.addEventListener("change", sync);
-    n.addEventListener("input", () => { winL.hidden = kind.value === "none" || Number(n.value) <= 1; });
+    n.addEventListener("input", () => { winL.hidden = nL.hidden || Number(n.value) <= 1; });
     sync();
     row.append(kindL, secL, nL, winL);
     if (canEdit) {
       const b = el("button", "btn small", "Сохранить");
       b.type = "button";
-      b.addEventListener("click", () => savePunish(f, { kind: kind.value, sec: Number(sec.value || 0), n: Number(n.value),
-        win: Number(win.value) }, card));
+      b.addEventListener("click", () => save({ kind: kind.value, sec: Number(sec.value || 0),
+        n: opt.count ? Number(n.value) : 1, win: Number(win.value) }));
       row.append(b);
     }
-    box.append(row, el("p", "desc", "Сейчас: " + p.text + (p.multi ? " (несколько действий заданы командой — сохранение заменит их одним)" : "")));
+    box.append(row, el("p", "desc", "Сейчас: " + p.text + (opt.std && !p.custom ? " (стандартно)" : "") +
+      (p.multi ? " (несколько действий заданы командой — сохранение заменит их одним)" : "")));
     return box;
+  }
+
+  // Наказания за события: запрещённая ссылка, лимит варнов, проигрыш в играх
+  const EVENTS = [
+    ["links", "Запрещённая ссылка", "Бот удалил ссылку, которую в чате запретили.", "Только удалить сообщение"],
+    ["warnlimit", "Лимит варнов", "Участник набрал лимит варнов.", "Только сбросить варны"],
+    ["duel", "Проигрыш в дуэли", "Проигравший в дуэли.", "Без наказания"],
+    ["dice", "Проигрыш в кубах", "Проигравший в кубах.", "Без наказания"],
+    ["roulette", "Русская рулетка", "Участник, которому выпал патрон.", "Без наказания"],
+  ];
+  function evCard(e, p) {
+    const [key, title, desc, noneLabel] = e;
+    const card = el("div", "fcard");
+    const top = el("div", "top");
+    const name = el("div", "name");
+    name.append(el("b", null, title), qBtn("ev_" + key, () => top));
+    top.append(name);
+    card.append(top, el("p", "desc", desc));
+    if (!p.can_edit) {
+      card.append(el("p", "desc", p.edit_rank > 6 ? "Менять: отключено в этом чате." : `Менять: с ${p.edit_rank} ранга.`));
+    }
+    // если стандартно и так «без наказания», отдельный пункт «без наказания» не нужен
+    const plain = p.default === "без наказания";
+    const kinds = (plain ? [["default", noneLabel + " (стандартно)"]]
+      : [["default", "Стандартно: " + p.default], ["none", noneLabel]])
+      .concat(PUNISH_KINDS.slice(1).filter(([k]) => !(key === "warnlimit" && k === "warn")));
+    card.append(punishBox(p, p.can_edit, (body) => saveEvent(e, body, card),
+      { kinds, count: !!p.count, std: true, help: false, value: plain && p.kind === "none" ? "default" : null }));
+    if (p.extra) card.append(el("p", "desc", p.extra));
+    return card;
+  }
+  async function saveEvent(e, body, card) {
+    const key = e[0];
+    card.classList.add("saving");
+    try {
+      const r = await call("event_punish", Object.assign({ chat: state.chat.chat.id, what: key,
+        silent: !!(state.flt.can_silent && $("silent").checked) }, body));
+      state.flt.events[key] = r.punish;
+      toast(r.notified ? "Сохранено — бот напишет об этом в чат" : "Сохранено");
+    } catch (err) {
+      toast(err.message, true);
+    }
+    card.replaceWith(evCard(e, state.flt.events[key]));
   }
   async function savePunish(f, body, card) {
     const key = f[0];
