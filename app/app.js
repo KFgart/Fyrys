@@ -253,6 +253,8 @@
     ev_duel: "Что получает проигравший в дуэли. Стандартно — ничего, игра просто на интерес. Та же настройка, что команда «дуэль исход мут 10 минут».",
     ev_dice: "Что получает проигравший в кубах. Стандартно — ничего. Та же настройка, что команда «кубы исход кик».",
     ev_roulette: "Что получает участник, которому в «русской рулетке» выпал патрон. Стандартно — кик. Если у бота нет права исключать участников, игрок «оказывается бессмертным». Та же настройка, что команда «рулетка исход …».",
+    antispam: "Одной кнопкой (как команда «+антиспам» или «+антирейд»):\n• сообщения — не больше 20 в минуту от участника, лишние удаляются; за превышение — бан, если наказание за медленный режим раньше не задавали;\n• стикеры — не больше 5 подряд, за лишние — варн, если наказание раньше не задавали;\n• антирейд — если за минуту в чат войдёт столько человек, сколько указано (по умолчанию 10), на 10 минут всем новичкам — мут на 10 минут (меняется в «Наказаниях за события» → «Вход во время рейда»). Приветствия и награды за приглашения в это время не идут, создателю приходит сообщение в личку.\n\nУже настроенное строже антиспам не ослабляет. Выключение возвращает прежние настройки. Модераторов всё это не касается. Закончить рейд раньше — команда «-рейд».",
+    ev_raid: "Что получает новичок, который вошёл во время рейда (нужен включённый «Антиспам и антирейд»). Стандартно — мут на 10 минут: в MAX это значит, что бот удаляет все его сообщения. Можно поставить кик или бан — тогда рейдеры сразу вылетят. Это триггер «рейд» («+триггер рейд»).",
     links: "Бот удаляет сообщения со ссылками, которые здесь запрещены. «Сайты» — обычные ссылки (example.com, https://…), «Теги-ссылки» — упоминания каналов и ботов через @. Модераторов (ранг 1 и выше) запрет не касается.\n\nБелый список: домен разрешает любые ссылки на этот сайт (youtube.com — и короткие youtu.be), ссылка или @имя — только её саму.\n\nНаказание за запрещённую ссылку настраивается ниже, в «Наказаниях за события». Запрет меняют по настройке «настройка ссылок» (с 4 ранга), белый список — по «унб».",
     guard: "Защита от админов, которые захотят «снести» чат: лимиты в сутки на каждого админа (баны с киками и варны) и автоматическое снятие прав за массовые исключения. По умолчанию лимиты — 15% участников чата. Создателя чата всё это не касается.",
     limBan: "Сколько человек один админ может забанить и кикнуть за сутки. Баны и кики считаются вместе, массовые чистки («кик неактив» и другие) — тоже, по числу исключённых. Исключения кнопками самого MAX бот тоже считает.\n\nЕсли число никто не задавал, лимит — 15% участников чата. Бот пересчитывает его раз в сутки, когда в полночь обнуляются счётчики. Создатель чата без лимита.\n\nСнизить лимит можно по настройке «лимит банов» (с 5 ранга), поднять выше нынешнего — только создатель. Иначе админ мог бы сначала поднять себе лимит, а потом «снести» чат.",
@@ -331,6 +333,22 @@
     state.logOffset += j.items.length;
     $("logs-more").hidden = !j.more;
   }
+  // Ссылка на сообщение бота в чате (max.ru/c/…): в MAX открываем внутри приложения
+  function openMax(url) {
+    try {
+      if (WA && typeof WA.openMaxLink === "function") return WA.openMaxLink(url);
+      if (WA && typeof WA.openLink === "function") return WA.openLink(url);
+    } catch (e) { /* старая версия MAX */ }
+    window.open(url, "_blank", "noopener");
+  }
+  function msgLink(url) {
+    const a = el("a", "msglink", "💬 Сообщение бота в чате");
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.addEventListener("click", (e) => { e.preventDefault(); openMax(url); });
+    return a;
+  }
   function logRow(i, kind) {
     const row = el("div", "logrow");
     const head = el("div", "head");
@@ -338,6 +356,7 @@
       head.append(el("span", "tag dk", "ДК"), el("b", null, i.what || "—"));
       row.append(head, el("p", "why", `${i.from === null || i.from === undefined ? "по умолчанию" : i.from} → ${i.to}`),
         el("p", null, `Кто: ${i.who} · ${when(i.t)}`));
+      if (i.url && /^https:\/\/max\.ru\//.test(i.url)) row.append(msgLink(i.url));
       return row;
     }
     const [label, cls] = PLOG[i.kind] || [i.kind, "kick"];
@@ -346,6 +365,7 @@
     if (i.reason) row.append(el("p", "why", "Причина: " + i.reason));
     if (i.kind === "mute" || i.kind === "ban") row.append(el("p", null, i.until ? "До " + when(i.until) : "Навсегда"));
     row.append(el("p", null, `Кто: ${i.who} · ${when(i.t)}`));
+    if (i.url && /^https:\/\/max\.ru\//.test(i.url)) row.append(msgLink(i.url));
     return row;
   }
 
@@ -372,6 +392,7 @@
     box.textContent = "";
     box.append(secHead("Фильтры", "flt"));
     if (!j.can_edit) box.append(el("p", "note", `Только просмотр — менять фильтры можно с ${j.edit_rank} ранга.`));
+    if (j.antispam) box.append(antispamCard(j.antispam));
     FLT.forEach((f) => box.append(fltCard(f, j.filters[f[0]], j.can_edit)));
     if (j.links) box.append(linksCard(j.links));
     if (j.guard) {
@@ -427,6 +448,55 @@
         { kinds: PUNISH_KINDS, count: true }));
     }
     on.addEventListener("change", () => saveFilter(f, on.checked, inputs, card));
+    return card;
+  }
+
+  // Антиспам и антирейд одним переключателем
+  function antispamCard(a) {
+    const card = el("div", "fcard as");
+    const top = el("div", "top");
+    const name = el("div", "name");
+    name.append(el("b", null, "🛡 Антиспам и антирейд"), qBtn("antispam", () => top));
+    top.append(name);
+    const sw = el("label", "switch");
+    const on = el("input");
+    on.type = "checkbox";
+    on.checked = a.on;
+    on.disabled = !a.can_edit;
+    on.setAttribute("aria-label", "Антиспам и антирейд");
+    sw.append(on, el("span", "slider"));
+    top.append(sw);
+    card.append(top, el("p", "desc", a.on
+      ? `Не больше ${a.slow[0]} сообщений в минуту и ${a.stickers} стикеров подряд; рейд — от ${a.raid_n} входов за минуту.`
+      : "Выключен. Включите — бот сам ограничит флуд и стикеры и защитит чат от рейда."));
+    if (a.raid_active) card.append(el("p", "raid-now", "🚨 Сейчас идёт рейд: новичкам применяется «Вход во время рейда»."));
+    const row = el("div", "params");
+    const nL = el("label", null, "Рейд — входов за минуту");
+    const n = el("input");
+    n.type = "number"; n.min = 3; n.max = 100; n.value = a.raid_n; n.inputMode = "numeric"; n.disabled = !a.can_edit;
+    nL.append(n);
+    row.append(nL);
+    const save = async (body) => {
+      card.classList.add("saving");
+      try {
+        const r = await call("antispam_set", Object.assign({ chat: state.chat.chat.id, silent: fsilent() }, body));
+        toast(r.notified ? "Сохранено — бот напишет об этом в чат" : "Сохранено");
+        if ("on" in body) { loadFilters(); return; }        // антиспам меняет фильтры — обновляем весь раздел
+        state.flt.antispam = r.antispam;
+      } catch (e) {
+        toast(e.message, true);
+      }
+      card.replaceWith(antispamCard(state.flt.antispam));
+    };
+    if (a.can_edit) {
+      const b = el("button", "btn small", "Сохранить");
+      b.type = "button";
+      b.addEventListener("click", () => save({ raid_n: Number(n.value) }));
+      row.append(b);
+      on.addEventListener("change", () => save({ on: on.checked }));
+    }
+    card.append(row);
+    if (!a.can_edit) card.append(el("p", "desc", a.edit_rank > 6 ? "Менять: отключено в этом чате." : `Менять: с ${a.edit_rank} ранга.`));
     return card;
   }
 
@@ -674,6 +744,7 @@
     ["duel", "Проигрыш в дуэли", "Проигравший в дуэли.", "Без наказания"],
     ["dice", "Проигрыш в кубах", "Проигравший в кубах.", "Без наказания"],
     ["roulette", "Русская рулетка", "Участник, которому выпал патрон.", "Без наказания"],
+    ["raid", "Вход во время рейда", "Новички, которые вошли во время рейда.", "Без наказания"],
   ];
   function evCard(e, p) {
     const [key, title, desc, noneLabel] = e;

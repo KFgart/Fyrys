@@ -233,3 +233,6 @@ form.inline .btn { padding: 10px 16px; cursor: pointer; }
   background: var(--bg); border: 1px solid var(--line); font-size: 13px; max-width: 100%; word-break: break-all; }
 .wl-item button { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 0 6px; font-size: 13px; }
 .fcard .params select { width: auto; color: var(--ink); background: var(--bg); padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; }
+.msglink { display: inline-block; margin-top: 6px; font-size: 13.5px; font-weight: 600; color: var(--accent); text-decoration: none; }
+.fcard.as { border-color: var(--accent); }
+.raid-now { margin: 8px 0 0; padding: 7px 10px; border-radius: 9px; background: var(--bad-soft); color: var(--bad); font-weight: 700; font-size: 13.5px; }
