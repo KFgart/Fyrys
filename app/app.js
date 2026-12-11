@@ -122,6 +122,12 @@
       try { if (inChat) WA.BackButton.show(); else WA.BackButton.hide(); } catch (e) { /* старая версия MAX */ }
     }
     window.scrollTo(0, 0);
+    if (view === "kurs") {           // на «Курсе» прокручивается сама страница курса — по ней и решаем
+      const f = document.querySelector(".kurs-frame");
+      try { onScrollY(f && f.contentWindow ? f.contentWindow.scrollY : 0); } catch (e) { setCollapsed(false); }
+    } else {
+      setCollapsed(false);
+    }
   }
   function setBar(title, sub) {
     $("bar-title").textContent = title;
@@ -199,7 +205,7 @@
     const min = (c.key === "ban" || c.key === "mute") ? 1 : 0;     // как у «дк»: бан и мут — не ниже 1 ранга
     for (let v = min; v <= 6; v++) opts.push([String(v), v === 0 ? "Всем" : "С " + v + " ранга"]);
     opts.push(["7", "Выключена"]);
-    opts.push(["default", "По умолчанию: " + rankText(c.default).toLowerCase()]);
+    opts.push(["default", "По умолч.: " + rankText(c.default).toLowerCase()]);
     return opts;
   }
   function cmdRow(c) {
@@ -271,6 +277,12 @@
       const f = el("iframe", "kurs-frame");
       f.src = "../kurs/?embed=1";
       f.title = "Курс ириски";
+      f.addEventListener("load", () => {
+        try {
+          const w = f.contentWindow;     // та же страница сайта — её прокрутку видно отсюда
+          w.addEventListener("scroll", () => { if (!$("v-kurs").hidden) onScrollY(w.scrollY); }, { passive: true });
+        } catch (e) { /* чужой адрес — шапка просто не сворачивается */ }
+      });
       box.append(f);
     }
   }
@@ -298,8 +310,25 @@
     const m = /^#c=(-?\d{1,19})$/.exec(location.hash);
     if (m) openChat(m[1]); else if (location.hash !== "#kurs" && location.hash !== "#ai") openChats();
   }
-  function headHeight() {
-    document.documentElement.style.setProperty("--head-h", $("head").offsetHeight + "px");
+  // ---------- Шапка: прячется при прокрутке вниз, возвращается у самого верха ----------
+  let collapsed = false;
+  function headVars() {
+    const root = document.documentElement.style;
+    const full = $("head").offsetHeight;
+    const row = Math.max(0, $("tabs").offsetTop - 8);          // строка с заголовком, без вкладок
+    root.setProperty("--head-h", full + "px");
+    root.setProperty("--row-h", row + "px");
+    root.setProperty("--head-vis", (collapsed ? full - row : full) + "px");
+  }
+  function setCollapsed(c) {
+    if (c === collapsed) return;
+    collapsed = c;
+    $("head").classList.toggle("collapsed", c);
+    headVars();
+  }
+  function onScrollY(y) {
+    if (!collapsed && y > 40) setCollapsed(true);              // пролистали вниз — заголовок уезжает
+    else if (collapsed && y <= 4) setCollapsed(false);         // вернулись к самому верху — выезжает обратно
   }
   async function start() {
     if (WA) {
@@ -310,8 +339,9 @@
       const want = b.dataset.tab === "panel" ? "" : "#" + b.dataset.tab;
       if (location.hash !== want) location.hash = want; else route();
     }));
-    headHeight();
-    window.addEventListener("resize", headHeight);
+    headVars();
+    window.addEventListener("resize", headVars);
+    window.addEventListener("scroll", () => { if ($("v-kurs").hidden) onScrollY(window.scrollY); }, { passive: true });
     $("back").addEventListener("click", () => {
       if (history.length > 1) history.back(); else location.hash = "";
     });

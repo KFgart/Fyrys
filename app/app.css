@@ -30,9 +30,14 @@ button, input, select { font: inherit; color: inherit; }
 h1 { font-size: 20px; margin: 0 0 6px; line-height: 1.25; word-break: break-word; }
 
 /* ---------- Шапка ---------- */
-.bar { position: sticky; top: 0; z-index: 5; padding: 8px 14px 8px; padding-top: max(8px, env(safe-area-inset-top));
+/* Шапка закреплена сверху. При прокрутке вниз строка с заголовком уезжает за край — остаются вкладки;
+   у самого верха страницы шапка возвращается. Отступ под вырез экрана не нужен: над мини-приложением своя шапка MAX. */
+body { padding-top: var(--head-h, 100px); }
+.bar { position: fixed; top: 0; left: 0; right: 0; z-index: 5; padding: 8px 14px; transition: transform .22s ease;
   background: var(--card); border-bottom: 1px solid var(--line); }
-.bar-row { display: flex; align-items: center; gap: 10px; max-width: 760px; margin: 0 auto; }
+.bar.collapsed { transform: translateY(calc(-1 * var(--row-h, 48px))); }
+.bar.collapsed .bar-row { opacity: 0; }
+.bar-row { transition: opacity .18s ease; display: flex; align-items: center; gap: 10px; max-width: 760px; margin: 0 auto; }
 .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 8px auto 0; max-width: 760px;
   background: var(--bg); border-radius: 11px; padding: 3px; }
 .tabs button { border: 0; background: none; padding: 7px 4px; border-radius: 8px; cursor: pointer; font-weight: 700;
@@ -83,7 +88,7 @@ main { max-width: 760px; margin: 0 auto; padding: 12px 12px 40px; }
 select, input[type="search"] { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px;
   background: var(--card); }
 
-.filters { position: sticky; top: var(--head-h, 100px); z-index: 4; background: var(--bg); padding: 4px 0 8px; display: flex;
+.filters { position: sticky; top: var(--head-vis, 100px); transition: top .22s ease; z-index: 4; background: var(--bg); padding: 4px 0 8px; display: flex;
   flex-direction: column; gap: 8px; }
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--card); border: 1px solid var(--line);
   border-radius: 11px; padding: 3px; gap: 3px; }
@@ -116,7 +121,10 @@ select, input[type="search"] { width: 100%; padding: 9px 11px; border: 1px solid
 
 /* ---------- Курс и Furs AI ---------- */
 main.full { max-width: none; padding: 0; }
-.kurs-frame { display: block; width: 100%; height: calc(100dvh - var(--head-h, 100px)); border: 0; background: #0b0e13; }
+/* у iframe высоту надо задать явно: прижатый к краям, сам он не растягивается (останется 150 px) */
+.kurs-frame { position: fixed; left: 0; right: 0; top: var(--head-vis, 100px); width: 100%;
+  height: calc(100vh - var(--head-vis, 100px)); height: calc(100dvh - var(--head-vis, 100px));
+  border: 0; background: #0b0e13; transition: top .22s ease, height .22s ease; }
 .ai { padding: 40px 20px; }
 .ai-icon { font-size: 54px; line-height: 1; margin-bottom: 10px; }
 .soon { display: inline-block; margin: 4px 0 12px; padding: 4px 12px; border-radius: 20px; background: var(--accent-soft);
