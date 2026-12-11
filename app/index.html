@@ -61,16 +61,37 @@
     </div>
 
     <div class="filters">
-      <input type="search" id="q" placeholder="Поиск команды" autocomplete="off">
-      <div class="seg" id="seg" role="tablist">
-        <button type="button" data-f="all" aria-pressed="true">Все</button>
-        <button type="button" data-f="yes" aria-pressed="false">Мне доступны</button>
-        <button type="button" data-f="no" aria-pressed="false">Недоступны</button>
+      <!-- Разделы чата -->
+      <div class="sections" id="sections" role="tablist">
+        <button type="button" data-sec="access" aria-pressed="true">🔐 Доступ команд</button>
+        <button type="button" data-sec="logs" aria-pressed="false">📜 Логи</button>
+        <button type="button" data-sec="flt" aria-pressed="false">🛡 Фильтры</button>
+        <button type="button" data-sec="admins" aria-pressed="false">👮 Админы</button>
       </div>
-      <label class="check"><input type="checkbox" id="hide-all"> Скрыть доступные всем</label>
-      <p class="muted small" id="count"></p>
+      <div id="access-tools">
+        <input type="search" id="q" placeholder="Поиск команды" autocomplete="off">
+        <div class="seg" id="seg" role="tablist">
+          <button type="button" data-f="all" aria-pressed="true">Все</button>
+          <button type="button" data-f="yes" aria-pressed="false">Мне доступны</button>
+          <button type="button" data-f="no" aria-pressed="false">Недоступны</button>
+        </div>
+        <label class="check"><input type="checkbox" id="hide-all"> Скрыть доступные всем</label>
+        <p class="muted small" id="count"></p>
+      </div>
+      <div class="seg four" id="log-kinds" role="tablist" hidden>
+        <button type="button" data-k="dk" aria-pressed="false">ДК</button>
+        <button type="button" data-k="ban" aria-pressed="true">Баны</button>
+        <button type="button" data-k="mute" aria-pressed="false">Муты</button>
+        <button type="button" data-k="kick" aria-pressed="false">Кики</button>
+      </div>
     </div>
-    <div id="cmds" class="list cmds"></div>
+    <div id="sec-access"><div id="cmds" class="list cmds"></div></div>
+    <div id="sec-logs" hidden>
+      <div id="logs" class="list"></div>
+      <p class="center"><button type="button" class="btn" id="logs-more" hidden>Показать ещё</button></p>
+    </div>
+    <div id="sec-flt" hidden><div id="flt" class="list"></div></div>
+    <div id="sec-admins" hidden><div id="admins" class="list"></div></div>
   </section>
 
   <!-- Курс ириски: страница курса внутри панели -->

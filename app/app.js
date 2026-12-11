@@ -208,6 +208,202 @@
     $("owner-box").hidden = !d.can_set_silent;
     $("silent-rank").value = String(d.silent_rank);
     renderCmds();
+    setSection("access");
+  }
+
+  // ---------- Разделы чата: доступ команд, логи, фильтры, админы ----------
+  const fDate = new Intl.DateTimeFormat("ru-RU", { timeZone: "Europe/Moscow", day: "2-digit", month: "2-digit",
+    hour: "2-digit", minute: "2-digit" });
+  const when = (t) => (t ? fDate.format(new Date(Number(t) * 1000)).replace(",", "") + " МСК" : "");
+  const SECTION_TITLES = { access: "Доступ команд", logs: "Логи", flt: "Фильтры", admins: "Админы" };
+  function setSection(sec) {
+    state.section = sec;
+    document.querySelectorAll("#sections button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sec === sec)));
+    $("access-tools").hidden = sec !== "access";
+    $("log-kinds").hidden = sec !== "logs";
+    ["access", "logs", "flt", "admins"].forEach((x) => { $("sec-" + x).hidden = x !== sec; });
+    setBar(state.chat ? state.chat.chat.title : "Чат", SECTION_TITLES[sec]);
+    if (sec === "logs") loadLogs(true);
+    if (sec === "flt") loadFilters();
+    if (sec === "admins") loadAdmins();
+  }
+  function note(box, text) { box.textContent = ""; box.append(el("p", "note", text)); }
+
+  // Логи: ДК — изменения доступа команд и настроек; баны, муты, кики — журнал наказаний
+  const PLOG = { ban: ["Бан", "ban"], unban: ["Разбан", "unban"], mute: ["Мут", "mute"], unmute: ["Размут", "unmute"],
+    kick: ["Кик", "kick"] };
+  state.logKind = "ban";
+  async function loadLogs(reset) {
+    const d = state.chat;
+    if (!d) return;
+    const box = $("logs");
+    if (reset) { state.logOffset = 0; box.textContent = "Загружаем…"; $("logs-more").hidden = true; }
+    const kind = state.logKind;
+    let j;
+    try {
+      j = await call("logs", { chat: d.chat.id, kind, offset: state.logOffset });
+    } catch (e) {
+      note(box, e.message);
+      $("logs-more").hidden = true;
+      return;
+    }
+    if (kind !== state.logKind || state.section !== "logs") return;      // пока грузили, переключили раздел
+    if (reset) box.textContent = "";
+    if (reset && !j.items.length) box.append(el("p", "note", "Пока пусто."));
+    j.items.forEach((i) => box.append(logRow(i, kind)));
+    state.logOffset += j.items.length;
+    $("logs-more").hidden = !j.more;
+  }
+  function logRow(i, kind) {
+    const row = el("div", "logrow");
+    const head = el("div", "head");
+    if (kind === "dk") {
+      head.append(el("span", "tag dk", "ДК"), el("b", null, i.what || "—"));
+      row.append(head, el("p", "why", `${i.from === null || i.from === undefined ? "по умолчанию" : i.from} → ${i.to}`),
+        el("p", null, `Кто: ${i.who} · ${when(i.t)}`));
+      return row;
+    }
+    const [label, cls] = PLOG[i.kind] || [i.kind, "kick"];
+    head.append(el("span", "tag " + cls, label), el("b", null, i.target));
+    row.append(head);
+    if (i.reason) row.append(el("p", "why", "Причина: " + i.reason));
+    if (i.kind === "mute" || i.kind === "ban") row.append(el("p", null, i.until ? "До " + when(i.until) : "Навсегда"));
+    row.append(el("p", null, `Кто: ${i.who} · ${when(i.t)}`));
+    return row;
+  }
+
+  // Фильтры чата (как команда «фильтры»)
+  const FLT = [
+    ["caps", "Капс", "Сообщения, где много заглавных букв.", [["pct", "% заглавных", 50, 100], ["min", "от букв", 1, 500]]],
+    ["stickers", "Стикеры", "1 — стикеры запрещены, N — не больше N−1 подряд.", [["n", "N", 1, 20]]],
+    ["voice", "Голосовые", "Голосовые сообщения и кружки.", []],
+    ["mat", "Маты", "Сообщения с матом.", []],
+    ["slow", "Медленный режим", "Не больше N сообщений за указанное время.", [["n", "сообщений", 1, 100], ["sec", "за секунд", 5, 86400]]],
+  ];
+  async function loadFilters() {
+    const d = state.chat;
+    const box = $("flt");
+    box.textContent = "Загружаем…";
+    let j;
+    try {
+      j = await call("filters", { chat: d.chat.id });
+    } catch (e) {
+      note(box, e.message);
+      return;
+    }
+    state.flt = j;
+    box.textContent = "";
+    box.append(el("p", "note", j.can_edit
+      ? "Нарушителю — удаление сообщения и варн. Наказание меняется триггерами в чате: «+триггер капс», «стикеры», «гс», «маты», «мр». Модераторов фильтры не трогают."
+      : `Только просмотр — менять фильтры можно с ${j.edit_rank} ранга.`));
+    FLT.forEach((f) => box.append(fltCard(f, j.filters[f[0]], j.can_edit)));
+  }
+  function fltCard(f, v, canEdit) {
+    const [key, title, desc, params] = f;
+    const card = el("div", "fcard");
+    const top = el("div", "top");
+    top.append(el("b", null, title));
+    const sw = el("label", "switch");
+    const on = el("input");
+    on.type = "checkbox";
+    on.checked = v.on;
+    on.disabled = !canEdit;
+    on.setAttribute("aria-label", title);
+    sw.append(on, el("span", "slider"));
+    top.append(sw);
+    card.append(top, el("p", "desc", desc));
+    const inputs = {};
+    if (params.length) {
+      const box = el("div", "params");
+      params.forEach(([name, label, lo, hi]) => {
+        const l = el("label", null, label);
+        const i = el("input");
+        i.type = "number"; i.min = lo; i.max = hi; i.value = v[name]; i.disabled = !canEdit; i.inputMode = "numeric";
+        inputs[name] = i;
+        l.append(i);
+        box.append(l);
+      });
+      if (canEdit) {
+        const b = el("button", "btn small", "Сохранить");
+        b.type = "button";
+        b.addEventListener("click", () => saveFilter(f, true, inputs, card));
+        box.append(b);
+      }
+      box.hidden = !v.on;
+      card.append(box);
+    }
+    on.addEventListener("change", () => saveFilter(f, on.checked, inputs, card));
+    return card;
+  }
+  async function saveFilter(f, on, inputs, card) {
+    const key = f[0];
+    const body = { chat: state.chat.chat.id, what: key, on, silent: !!(state.flt.can_silent && $("silent").checked) };
+    Object.entries(inputs).forEach(([k, i]) => { body[k] = Number(i.value); });
+    card.classList.add("saving");
+    try {
+      const r = await call("filter_set", body);
+      state.flt.filters[key] = r.filter;
+      toast(r.notified ? "Сохранено — бот напишет об этом в чат" : "Сохранено");
+    } catch (e) {
+      toast(e.message, true);
+    }
+    card.replaceWith(fltCard(f, state.flt.filters[key], state.flt.can_edit));
+  }
+
+  // Админы чата: снимать младших — с ранга «снятие админов в панели» (по умолчанию 4)
+  async function loadAdmins() {
+    const d = state.chat;
+    const box = $("admins");
+    box.textContent = "Загружаем…";
+    let j;
+    try {
+      j = await call("admins", { chat: d.chat.id });
+    } catch (e) {
+      note(box, e.message);
+      return;
+    }
+    box.textContent = "";
+    box.append(el("p", "note", j.can_remove
+      ? "Вы можете снимать админов младше вас по рангу. Бот напишет об этом в чат."
+      : `Снимать младших админов можно с ${j.remove_rank} ранга.`));
+    if (!j.admins.length) box.append(el("p", "note", "Админов пока нет."));
+    j.admins.forEach((a, i) => box.append(admRow(a, i)));
+  }
+  function admRow(a, i) {
+    const row = el("div", "adm");
+    const ava = el("span", "ava", (a.name.trim()[0] || "?").toUpperCase());
+    ava.style.background = COLORS[i % COLORS.length];
+    const txt = el("div", "txt");
+    txt.append(el("b", null, a.name + (a.me ? " (вы)" : "")), el("span", null, a.rank_name));
+    row.append(ava, txt, el("span", "rank-badge", String(a.rank)));
+    if (a.can_remove) {
+      const b = el("button", "btn small danger", "Снять");
+      b.type = "button";
+      let armed = false;
+      let timer;
+      const reset = () => { armed = false; b.textContent = "Снять"; b.classList.remove("sure"); b.disabled = false; };
+      b.addEventListener("click", async () => {
+        if (!armed) {                      // второе нажатие подтверждает: случайно не снимешь
+          armed = true;
+          b.textContent = "Точно снять?";
+          b.classList.add("sure");
+          timer = setTimeout(reset, 4000);
+          return;
+        }
+        clearTimeout(timer);
+        b.disabled = true;
+        try {
+          await call("admin_remove", { chat: state.chat.chat.id, user: a.id });
+          toast("Снят(а) с должности — бот напишет об этом в чат");
+          loadAdmins();
+        } catch (e) {
+          toast(e.message, true);
+          reset();
+        }
+      });
+      row.append(b);
+    }
+    return row;
   }
 
   // ---------- Команды ----------
@@ -358,6 +554,13 @@
     // «Назад» — всегда к списку чатов: панель могли открыть сразу на чате (кнопкой из чата), и истории позади нет
     $("back").addEventListener("click", () => { location.hash = ""; });
     $("q").addEventListener("input", renderCmds);
+    document.querySelectorAll("#sections button").forEach((b) => b.addEventListener("click", () => setSection(b.dataset.sec)));
+    document.querySelectorAll("#log-kinds button").forEach((b) => b.addEventListener("click", () => {
+      state.logKind = b.dataset.k;
+      document.querySelectorAll("#log-kinds button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      loadLogs(true);
+    }));
+    $("logs-more").addEventListener("click", () => loadLogs(false));
     $("hide-all").checked = store.get("fyrys-panel-hideall") === "1";
     $("hide-all").addEventListener("change", () => { store.set("fyrys-panel-hideall", $("hide-all").checked ? "1" : "0"); renderCmds(); });
     document.querySelectorAll("#seg button").forEach((b) => b.addEventListener("click", () => {

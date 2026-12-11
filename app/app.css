@@ -132,3 +132,45 @@ main.full { max-width: none; padding: 0; }
 .ai-icon { font-size: 54px; line-height: 1; margin-bottom: 10px; }
 .soon { display: inline-block; margin: 4px 0 12px; padding: 4px 12px; border-radius: 20px; background: var(--accent-soft);
   color: var(--accent); font-weight: 700; }
+
+/* ---------- Разделы чата: доступ команд, логи, фильтры, админы ---------- */
+.sections { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.sections button { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 8px 2px; cursor: pointer;
+  font-weight: 700; font-size: 12.5px; color: var(--muted); line-height: 1.2; }
+.sections button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+#access-tools { display: flex; flex-direction: column; gap: 8px; }
+.seg.four { grid-template-columns: repeat(4, 1fr); }
+.center { text-align: center; }
+.note { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 13.5px;
+  color: var(--muted); }
+
+.logrow { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.logrow .head { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.logrow .tag { font-size: 12px; padding: 1px 8px; border-radius: 8px; font-weight: 700; flex: none; }
+.tag.ban, .tag.mute, .tag.kick { background: var(--bad-soft); color: var(--bad); }
+.tag.unban, .tag.unmute, .tag.dk { background: var(--ok-soft); color: var(--ok); }
+.logrow .head b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.logrow p { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); word-break: break-word; }
+.logrow p.why { color: var(--ink); }
+
+.fcard { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.fcard .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.fcard .top b { font-size: 15px; }
+.fcard .top .switch { margin: 0; }
+.fcard .desc { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+.fcard .params { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-top: 10px; }
+.fcard .params label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); }
+.fcard .params input { width: 96px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); }
+.fcard .params .btn { padding: 8px 14px; cursor: pointer; }
+.btn.small { padding: 7px 12px; font-size: 13.5px; cursor: pointer; }
+.btn.danger { color: var(--bad); border-color: var(--bad); background: none; }
+.btn.danger.sure { background: var(--bad); color: #fff; }
+
+.adm { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line);
+  border-radius: 12px; padding: 10px 12px; }
+.adm .txt { flex: 1; min-width: 0; }
+.adm .txt b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adm .txt span { font-size: 12.5px; color: var(--muted); }
+.adm .ava { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+  font-weight: 800; flex: none; }
+.saving { opacity: .6; pointer-events: none; }
