@@ -60,6 +60,9 @@ main { max-width: 760px; margin: 0 auto; padding: 12px 12px 40px; }
 
 /* ---------- Список чатов ---------- */
 .list { display: flex; flex-direction: column; gap: 8px; }
+.group { margin: 10px 4px 2px; color: var(--muted); font-size: 12.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .03em; }
+.group:first-child { margin-top: 0; }
 .chat { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--card);
   border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; cursor: pointer; }
 .chat:active { transform: scale(.995); }

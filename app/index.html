@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Панель администратора — Fyrys</title>
+<title>Панель — Fyrys</title>
 <link rel="icon" href="../kurs/img/favicon.png">
 <link rel="stylesheet" href="app.css">
 <script src="https://st.max.ru/js/max-web-app.js"></script>
@@ -14,7 +14,7 @@
   <div class="bar-row">
     <button type="button" class="back" id="back" hidden aria-label="Назад">‹</button>
     <img src="../kurs/img/logo.png" alt="" class="logo">
-    <div class="bar-title"><b id="bar-title">Панель администратора</b><span id="bar-sub" class="muted"></span></div>
+    <div class="bar-title"><b id="bar-title">Панель</b><span id="bar-sub" class="muted"></span></div>
   </div>
   <nav class="tabs" id="tabs" aria-label="Разделы">
     <button type="button" data-tab="panel" aria-pressed="true">🛠 Панель</button>
@@ -27,7 +27,7 @@
   <!-- Вход -->
   <section id="v-login" class="view" hidden>
     <div class="card center">
-      <h1>🛠 Панель администратора</h1>
+      <h1>🛠 Панель</h1>
       <p id="login-text" class="muted">Входим…</p>
       <p><a class="btn primary" id="login-bot" hidden>Открыть бота в MAX</a></p>
     </div>
@@ -35,9 +35,9 @@
 
   <!-- Мои чаты -->
   <section id="v-chats" class="view" hidden>
-    <p class="hint">Чаты, где у вас есть ранг администратора. Откройте чат, чтобы посмотреть свои права и доступ к командам.</p>
+    <p class="hint">Ваши чаты с ботом. Откройте чат, чтобы посмотреть свой ранг и доступ к командам. Админы с 5 ранга там же меняют доступ.</p>
     <div id="chats" class="list"></div>
-    <p id="chats-empty" class="card center muted" hidden>Вы пока не администратор ни в одном чате с ботом.</p>
+    <p id="chats-empty" class="card center muted" hidden>Чатов пока нет. Напишите что-нибудь в чате с ботом или нажмите там «🛠 Открыть панель» (команда «панель»).</p>
   </section>
 
   <!-- Чат -->

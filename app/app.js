@@ -1,4 +1,4 @@
-// Панель администратора Fyrys: мини-приложение MAX (вход по данным запуска) или сайт (одноразовая ссылка из лички).
+// Панель Fyrys (админам — настройки, участникам — просмотр доступа команд): мини-приложение MAX (вход по данным запуска) или сайт (одноразовая ссылка из лички).
 // Все данные — от API бота (config.js → apiBase). Тексты из чатов выводятся только через textContent.
 (function () {
   "use strict";
@@ -96,6 +96,8 @@
     try {
       state.session = await api("login", body);
       sess.set(state.session);
+      // открыли кнопкой «🛠 Открыть панель» из чата — сразу этот чат
+      if (state.session.open && !location.hash) history.replaceState(null, "", "#c=" + state.session.open);
       notifyKurs();
       return true;
     } catch (e) {
@@ -135,7 +137,7 @@
   }
 
   async function openChats() {
-    setBar("Панель администратора", state.session ? state.session.user.name : "");
+    setBar("Панель", state.session ? state.session.user.name : "");
     show("chats");
     const box = $("chats");
     if (!state.chats.length) box.textContent = "Загружаем чаты…";
@@ -147,7 +149,13 @@
     }
     box.textContent = "";
     $("chats-empty").hidden = state.chats.length > 0;
+    let group = null;
     state.chats.forEach((c, i) => {
+      const g = c.rank >= 1 ? "admin" : "member";        // сначала чаты, где вы админ, потом — где участник
+      if (g !== group) {
+        group = g;
+        box.append(el("p", "group", g === "admin" ? "Где вы админ" : "Где вы участник"));
+      }
       const b = el("button", "chat");
       b.type = "button";
       const ava = el("span", "ava", (c.channel ? "📢" : (c.title.trim()[0] || "#").toUpperCase()));
@@ -190,7 +198,7 @@
         ? "🔕 Можно менять тихо, без сообщения в чат"
         : "📣 Каждое ваше изменение бот пишет в чат"));
     }
-    rights.append(el("li", "muted", `Тихо менять настройки из панели: ${
+    if (d.rank >= 1) rights.append(el("li", "muted", `Тихо менять настройки из панели: ${
       d.silent_rank > 6 ? "никому" : d.silent_rank === 6 ? "только создателю" : "с " + d.silent_rank + " ранга"}`));
     $("silent-box").hidden = !d.can_silent;
     $("silent").checked = d.can_silent && store.get("fyrys-panel-silent:" + d.chat.id) === "1";
@@ -333,7 +341,7 @@
   async function start() {
     if (WA) {
       try { if (WA.ready) WA.ready(); } catch (e) { /* нет в этой версии */ }
-      try { if (WA.BackButton) WA.BackButton.onClick(() => history.back()); } catch (e) { /* нет в этой версии */ }
+      try { if (WA.BackButton) WA.BackButton.onClick(() => { location.hash = ""; }); } catch (e) { /* нет в этой версии */ }
     }
     document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => {
       const want = b.dataset.tab === "panel" ? "" : "#" + b.dataset.tab;
@@ -342,9 +350,8 @@
     headVars();
     window.addEventListener("resize", headVars);
     window.addEventListener("scroll", () => { if ($("v-kurs").hidden) onScrollY(window.scrollY); }, { passive: true });
-    $("back").addEventListener("click", () => {
-      if (history.length > 1) history.back(); else location.hash = "";
-    });
+    // «Назад» — всегда к списку чатов: панель могли открыть сразу на чате (кнопкой из чата), и истории позади нет
+    $("back").addEventListener("click", () => { location.hash = ""; });
     $("q").addEventListener("input", renderCmds);
     $("hide-all").checked = store.get("fyrys-panel-hideall") === "1";
     $("hide-all").addEventListener("change", () => { store.set("fyrys-panel-hideall", $("hide-all").checked ? "1" : "0"); renderCmds(); });
@@ -377,6 +384,9 @@
     const saved = sess.get();
     const hasLink = new URLSearchParams(window.location.search).get("t");
     if (saved && saved.s && !hasLink) state.session = saved;
+    // Кнопка из чата передаёт чат в параметре запуска: «c-123…». Сессия уже есть — откроем его и без нового входа
+    const sp = WA && WA.initDataUnsafe && String(WA.initDataUnsafe.start_param || "");
+    if (sp && /^c-?\d{1,19}$/.test(sp) && !location.hash) history.replaceState(null, "", "#c=" + sp.slice(1));
     // Открыли сразу «Курс» или «Furs AI» — входим в фоне: на странице курса будут баланс и результат покупок
     if (!state.session && /^#(kurs|ai)$/.test(location.hash)) ensureLogin(true);
     route();
