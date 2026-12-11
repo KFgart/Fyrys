@@ -132,6 +132,46 @@
     toast.timer = setTimeout(() => { t.hidden = true; }, 2600);
   }
 
+  // ---------- Вошли через MAX: баланс и результат покупок ----------
+  // Сессию оставляет панель (мини-приложение) в этой же вкладке: страница курса открыта в ней на вкладке «Курс»
+  function panelSession() {
+    try { const v = JSON.parse(sessionStorage.getItem("fyrys-panel") || "null"); return v && v.s ? v.s : null; }
+    catch (e) { return null; }
+  }
+  function setMe(on) {
+    $("me").hidden = !on;
+    $("login").hidden = on;
+  }
+  async function refreshMe() {
+    const s = panelSession();
+    if (!s || !API) { setMe(false); return; }
+    let r;
+    try {
+      r = await fetch(API + "/panel/api/me", { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: JSON.stringify({ s }) });
+    } catch (e) { return; }                       // сети нет — оставляем как было
+    if (r.status === 401) { setMe(false); return; }
+    if (!r.ok) return;
+    const m = await r.json().catch(() => null);
+    if (!m) return;
+    const name = (m.name || "Вы").trim();
+    $("me-ava").textContent = (name[0] || "?").toUpperCase();
+    $("me-name").textContent = name;
+    $("me-bal").textContent = f2.format(Number(m.iriski) || 0) + " 🍬";
+    $("me-val").textContent = "≈ " + money(m.value) + " ₽";
+    $("me-avg").textContent = m.avg_price ? price4(m.avg_price) + " ₽" : "покупок нет";
+    const pnl = $("me-pnl");
+    if (m.pnl_pct === null || m.pnl_pct === undefined) {
+      pnl.textContent = "—";
+      pnl.className = "flat";
+    } else {
+      const v = Number(m.pnl_pct);
+      pnl.textContent = (v > 0 ? "+" : v < 0 ? "−" : "") + f2.format(Math.abs(v)) + "%";
+      pnl.className = v > 0 ? "up" : v < 0 ? "down" : "flat";
+    }
+    setMe(true);
+  }
+
   // ---------- Данные ----------
   // Готовые файлы на VPS или прямой API бота. Если адрес отвечает 404 (или без CORS) — пробуем другой способ.
   let STATIC = cfg.apiStatic !== false;
@@ -501,7 +541,11 @@
     if (b.dataset.tab !== view.tab) showTab(b.dataset.tab);
   }));
   document.querySelectorAll(".bottom-nav button").forEach((b) => b.addEventListener("click", () => setPage(b.dataset.view)));
-  $("login").addEventListener("click", () => toast("Вход через MAX скоро появится"));
+  // «Войти через MAX» ведёт в мини-приложение (панель): там вход по данным MAX или по ссылке из бота
+  $("login").addEventListener("click", () => { location.href = "../app/"; });
+  window.addEventListener("message", (e) => {
+    if (e.origin === location.origin && e.data && e.data.type === "fyrys-session") refreshMe();
+  });
   $("locked-ok").addEventListener("click", closeLocked);
   $("locked-info").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeLocked(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("locked-info").hidden) closeLocked(); });
@@ -534,5 +578,7 @@
   loadAll().then(ok, fail).finally(() => loop("candles", refreshCandles, () => TF[view.tf].every, ok));
   loop("stats", refreshStats, () => EVERY.stats, null, true);
   loop("state", refreshState, () => EVERY.state);
+  refreshMe();
+  setInterval(() => { if (!document.hidden) refreshMe(); }, 30000);
   showTab(view.tab);
 })();

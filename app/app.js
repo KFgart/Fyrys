@@ -74,7 +74,8 @@
     b.hidden = !(withBot && cfg.botUrl);
     if (cfg.botUrl) b.href = cfg.botUrl;
   }
-  async function login() {
+  // quiet — вход в фоне (открыта вкладка «Курс» или «Furs AI»): при ошибке экран входа не показываем
+  async function login(quiet) {
     const params = new URLSearchParams(window.location.search);
     const t = params.get("t");
     let body = null;
@@ -87,18 +88,26 @@
       body = { init_data: window.location.hash.slice(1) };
     }
     if (!body) {
-      showLogin("Откройте панель из бота: напишите ему в личку «панель». В MAX нажмите «🛠 Открыть панель», " +
-        "в браузере — «🌐 Открыть в браузере».", true);
+      state.loginError = "Откройте панель из бота: напишите ему в личку «панель». В MAX нажмите «🛠 Открыть панель», " +
+        "в браузере — «🌐 Открыть в браузере».";
+      if (!quiet) showLogin(state.loginError, true);
       return false;
     }
     try {
       state.session = await api("login", body);
       sess.set(state.session);
+      notifyKurs();
       return true;
     } catch (e) {
-      showLogin(e.message, true);
+      state.loginError = e.message;
+      if (!quiet) showLogin(e.message, true);
       return false;
     }
+  }
+  // Страница курса (вкладка «Курс») берёт сессию из этой же вкладки — сообщаем ей, что вход выполнен
+  function notifyKurs() {
+    const f = document.querySelector(".kurs-frame");
+    if (f && f.contentWindow) f.contentWindow.postMessage({ type: "fyrys-session" }, location.origin);
   }
 
   // ---------- Экраны ----------
@@ -272,16 +281,20 @@
 
   // ---------- Запуск ----------
   let loginWait = null;
-  async function ensureLogin() {
+  async function ensureLogin(quiet) {
     if (state.session) return true;
-    if (!loginWait) loginWait = login().finally(() => { loginWait = null; });
+    if (!loginWait) loginWait = login(quiet).finally(() => { loginWait = null; });
     return loginWait;
   }
   async function route() {
     const h = location.hash;
     if (h === "#kurs") return openKurs();
     if (h === "#ai") return openAi();
-    if (!(await ensureLogin())) return;          // экран входа уже показан
+    if (!(await ensureLogin())) {
+      // вход шёл в фоне (без экрана входа) и не удался — показываем причину
+      if ($("v-login").hidden && !/^#(kurs|ai)$/.test(location.hash)) showLogin(state.loginError || "Не удалось войти.", true);
+      return;
+    }
     const m = /^#c=(-?\d{1,19})$/.exec(location.hash);
     if (m) openChat(m[1]); else if (location.hash !== "#kurs" && location.hash !== "#ai") openChats();
   }
@@ -334,6 +347,8 @@
     const saved = sess.get();
     const hasLink = new URLSearchParams(window.location.search).get("t");
     if (saved && saved.s && !hasLink) state.session = saved;
+    // Открыли сразу «Курс» или «Furs AI» — входим в фоне: на странице курса будут баланс и результат покупок
+    if (!state.session && /^#(kurs|ai)$/.test(location.hash)) ensureLogin(true);
     route();
   }
   start();

@@ -205,5 +205,23 @@ table.grid { width: 100%; border-collapse: collapse; font-variant-numeric: tabul
   .grid th, .grid td { padding: 8px 7px; font-size: 13px; }
 }
 
+/* ---------- Вошли через MAX: баланс и результат покупок ---------- */
+.me { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr; gap: 8px; padding: 8px 14px; background: var(--panel);
+  border-bottom: 1px solid var(--line); align-items: center; }
+.me-who { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.me-who b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.me-ava { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800;
+  display: grid; place-items: center; flex: none; }
+.me-box { min-width: 0; }
+.me-box small { display: block; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .03em;
+  text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.me-box b { font-size: 15px; white-space: nowrap; }
+.me-box span { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; }
+@media (max-width: 999px) {
+  .me { grid-template-columns: 1fr 1fr 1fr; padding: 8px 12px; }
+  .me-who { grid-column: 1 / -1; }
+  .me-box b { font-size: 14px; }
+}
+
 /* ---------- Внутри панели администратора (?embed=1) ---------- */
 .embed .top { display: none; }
