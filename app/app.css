@@ -239,6 +239,17 @@ form.inline .btn { padding: 10px 16px; cursor: pointer; }
 
 /* ---------- Пост в канал ---------- */
 .post-box { margin-top: 12px; }
+.post-row { display: flex; gap: 8px; align-items: stretch; }
+.post-row .btn.wide { flex: 1; width: auto; }
+.btn.gear { flex: 0 0 auto; min-width: 52px; padding: 0 14px; font-size: 20px; cursor: pointer; }
+.btn.gear[aria-expanded="true"] { border-color: var(--accent); }
+.post-off { flex: 1; align-self: center; color: var(--muted); font-size: 14px; }
+.post-cfg { margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; display: flex;
+  flex-direction: column; gap: 6px; }
+.post-cfg label { font-size: 14px; margin-top: 4px; }
+.post-cfg p { margin: 0; }
+.sign-note { margin-top: 0; }
+.pv-sign { margin-top: 10px; color: var(--accent); font-weight: 600; }
 .btn.wide { width: 100%; cursor: pointer; }
 .toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
 .toolbar button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 9px; padding: 6px 11px;

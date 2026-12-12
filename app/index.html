@@ -64,7 +64,20 @@
         </select>
       </div>
       <div id="post-box" class="post-box" hidden>
-        <button type="button" class="btn primary wide" id="post-btn">✍️ Написать пост</button>
+        <div class="post-row">
+          <button type="button" class="btn primary wide" id="post-btn">✍️ Написать пост</button>
+          <span class="post-off" id="post-off" hidden></span>
+          <button type="button" class="btn gear" id="post-gear" aria-label="Настройки сообщений от бота" aria-expanded="false" hidden>⚙️</button>
+        </div>
+        <div class="post-cfg" id="post-cfg" hidden>
+          <div class="sec-head" id="post-cfg-head"><b id="post-cfg-title">⚙️ Сообщения от бота</b></div>
+          <p class="muted small" id="post-cfg-note"></p>
+          <label for="post-cfg-rank" id="post-cfg-rank-l">Кто может писать от имени бота</label>
+          <select id="post-cfg-rank"></select>
+          <label for="post-cfg-sign">Подпись отправителя</label>
+          <select id="post-cfg-sign"></select>
+          <p class="muted small" id="post-cfg-hint"></p>
+        </div>
       </div>
     </div>
 
@@ -162,6 +175,7 @@
       </div>
     </div>
     <p class="note phone-ok" id="phone-ok" hidden></p>
+    <p class="note sign-note" id="sign-note" hidden></p>
     <div class="pub-bar" id="pub-bar">
       <span id="pub-line" class="muted small"></span>
       <button type="button" class="net-btn" id="pub-btn">⭐ Подписка публикатора</button>

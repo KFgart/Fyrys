@@ -254,13 +254,73 @@
     $("silent-box").hidden = !d.can_silent;
     $("silent").checked = d.can_silent && store.get("fyrys-panel-silent:" + d.chat.id) === "1";
     $("owner-box").hidden = !d.can_set_silent;
-    $("post-box").hidden = !d.can_post;
+    // создатель видит блок всегда (даже если выключил сообщения от бота — чтобы включить обратно шестерёнкой)
+    const pc = d.post_cfg;
+    $("post-box").hidden = !(d.can_post || (pc && pc.can));
+    $("post-btn").hidden = !d.can_post;
     $("post-btn").textContent = d.channel ? "✍️ Написать пост" : "✍️ Сообщение от бота";
+    $("post-off").hidden = !!d.can_post;
+    $("post-off").textContent = d.channel ? "📢 Посты из панели выключены" : "✍️ Сообщения от бота выключены";
+    $("post-gear").hidden = !pc;
+    if (state.postCfgFor !== d.chat.id) { state.postCfgFor = d.chat.id; postCfgOpen(false); }
+    renderPostCfg();
     $("silent-rank").value = String(d.silent_rank);
     renderCmds();
     const acc = $("sec-access");
     if (!acc.querySelector(".sec-head")) acc.prepend(secHead("Доступ команд", "access"));
     setSection("access");
+  }
+
+  // ---------- Шестерёнка у «Сообщения от бота» / «Написать пост»: настройки создателя ----------
+  function signText(v, channel) {
+    if (v <= 0) return channel ? "Посты уходят без подписи." : "Сообщения уходят без подписи — у всех.";
+    if (v > 6) return "Подписываются все, даже создатель: внизу «— Имя отправителя».";
+    const who = v === 6 ? "создателя" : `${v} ранга и выше`;
+    return `Без подписи — у ${who}; у младших внизу будет «— Имя отправителя».`;
+  }
+  function postCfgOpen(open) {
+    $("post-cfg").hidden = !open;
+    $("post-gear").setAttribute("aria-expanded", String(!!open));
+  }
+  function renderPostCfg() {
+    const d = state.chat;
+    const pc = d && d.post_cfg;
+    if (!pc) return;
+    const ch = !!d.channel;
+    $("post-cfg-title").textContent = ch ? "⚙️ Посты в канал" : "⚙️ Сообщения от бота";
+    $("post-gear").setAttribute("aria-label", ch ? "Настройки постов в канал" : "Настройки сообщений от бота");
+    $("post-cfg-rank-l").textContent = ch ? "Кто может публиковать посты через панель" : "Кто может писать в чат от имени бота";
+    const ranks = [1, 2, 3, 4, 5, 6].map((r) => [r, `с ${r} ранга` + (r === 6 ? " — только создатель" : "")
+      + (r === pc.rank_default ? " (по умолч.)" : "")]);
+    ranks.push([7, "никому — выключено"]);
+    options($("post-cfg-rank"), ranks, pc.rank);
+    const signs = [[0, "никого не подписывать" + (pc.sign_default === 0 ? " (по умолч.)" : "")]];
+    [6, 5, 4, 3, 2].forEach((r) => signs.push([r, `без подписи с ${r} ранга` + (r === pc.sign_default ? " (по умолч.)" : "")]));
+    signs.push([7, "подписывать всех"]);
+    options($("post-cfg-sign"), signs, pc.sign);
+    $("post-cfg-rank").disabled = !pc.can;
+    $("post-cfg-sign").disabled = !pc.can;
+    $("post-cfg-note").textContent = pc.can
+      ? "Эти настройки меняет только создатель. 5 ранг не включит себе обратно то, что вы выключили."
+      : "🔒 Эти настройки меняет только создатель (6 ранг).";
+    $("post-cfg-hint").textContent = signText(pc.sign, ch) + (pc.signed && d.can_post ? " Ваши сообщения будут подписаны." : "");
+  }
+  async function postCfgSave(field) {
+    const d = state.chat;
+    const sel = $(field === "rank" ? "post-cfg-rank" : "post-cfg-sign");
+    const body = { chat: d.chat.id, silent: d.can_silent && $("silent").checked };
+    body[field] = Number(sel.value);
+    sel.disabled = true;
+    try {
+      const r = await call("post_cfg", body);
+      toast(r.notified ? "Сохранено — бот написал об этом в чат" : "Сохранено");
+      await openChat(d.chat.id);
+      postCfgOpen(true);
+    } catch (e) {
+      toast(e.message, true);
+      renderPostCfg();
+    }
+    sel.disabled = !(state.chat.post_cfg && state.chat.post_cfg.can);
   }
 
   // ---------- Справка «?»: нажали — под пунктом раскрывается пояснение, ещё раз — скрывается ----------
@@ -271,6 +331,7 @@
     flt: "Фильтры удаляют сообщения-нарушения и наказывают нарушителя. Модераторов (ранг 1 и выше) фильтры не трогают. Менять фильтры и наказания можно с 4 ранга (настройка «унб»). Каждое изменение бот пишет в чат и в «лог дк».",
     admins: "Список модерации чата. Снимать можно только админов с рангом ниже вашего — с 4 ранга (настройка «снятие админов в панели»). Снятый получает ранг 0; бот пишет об этом в чат, в «модер лог» остаётся запись. Чтобы не снять случайно, кнопку нужно нажать дважды.",
     silent: "Если включено, бот не напишет в чат о ваших изменениях из панели. В «лог дк» они всё равно попадут — с пометкой «тихо». Доступно с ранга, который выбрал создатель чата.",
+    postCfg: "Шестерёнка — настройки создателя чата или канала.\n\n«Кто может писать от имени бота» — с какого ранга доступна кнопка «Сообщение от бота» (в канале — «Написать пост»). По умолчанию в чатах — с 4 ранга, в каналах — с 5. Это же пункт «сообщения от бота» («посты в канал») в доступе команд, но менять его и давать личный доступ может только создатель: 5 ранг не включит себе обратно то, что выключил создатель. Если у автора забрали доступ или ранг, его запланированные и повторяющиеся сообщения останавливаются.\n\n«Подпись отправителя» — чьи сообщения уходят с подписью «— Имя» (ссылка на профиль). По умолчанию в чатах без подписи пишет только создатель, а сообщения 4 и 5 ранга подписываются; посты в канал — без подписи.\n\nВ канале, когда кому-то дают ранг, с которого доступны посты, бот добавляет к сообщению о повышении, что теперь он может публиковать посты через панель.",
     silentRank: "Создатель решает, кто может менять настройки без сообщения в чат: с 5 ранга, только создатель или никто — тогда бот пишет в чат о каждом изменении.",
     caps: "Сообщение считается капсом, если в нём не меньше указанного процента заглавных букв, а всего букв — не меньше «от букв». Пример: 70% и от 6 букв — «ВСЕМ ПРИВЕТ» удалится, «ОК» — нет: в нём всего 2 буквы.",
     stickers: "N = 1 — удаляется любой стикер. N = 3 — подряд можно 2 стикера, третий подряд удаляется. «Подряд» сбрасывается, когда человек пишет обычное сообщение, и через час.",
@@ -1556,6 +1617,7 @@
       });
       pv.prepend(g);
     }
+    if (state.post.sign && (text.trim() || state.post.photos.length)) pv.append(el("div", "pv-sign", state.post.sign));
     const rows = buttonRows();
     if (rows.length) {
       const bb = el("div", "pv-btns");
@@ -1643,6 +1705,10 @@
     if (j.pub) renderPub(j.pub);
     setBar($("bar-title").textContent, pk().sub);
     phoneGate(j);
+    state.post.sign = j.sign ? j.sign.replace(/^— \[(.*)\]\(.*\)$/, "— $1") : null;
+    postPreview();
+    $("sign-note").hidden = !j.sign;
+    if (j.sign) $("sign-note").textContent = `✍️ Внизу будет подпись: ${state.post.sign} (так настроил создатель).`;
     applyKindTexts();
     $("post-send").textContent = state.post.id ? "Сохранить" : state.post.when === "now"
       ? (Number($("post-repeat").value) ? pk().nowRep : pk().now) : "Запланировать";
@@ -1965,6 +2031,10 @@
     });
     $("net-form").addEventListener("submit", createNet);
     $("post-btn").addEventListener("click", () => { if (state.chat) location.hash = "p=" + state.chat.chat.id; });
+    $("post-gear").addEventListener("click", () => postCfgOpen($("post-cfg").hidden));
+    $("post-cfg-rank").addEventListener("change", () => postCfgSave("rank"));
+    $("post-cfg-sign").addEventListener("change", () => postCfgSave("sign"));
+    $("post-cfg-head").append(qBtn("postCfg", () => $("post-cfg-head")));
     document.querySelectorAll("#post-tools button").forEach((b) => b.addEventListener("click", () => toolClick(b.dataset.md)));
     $("linkbar").addEventListener("submit", insertLink);
     $("post-text").addEventListener("input", () => { $("post-count").textContent = `${$("post-text").value.length} / 4000`; postPreview(); draftSave(); });
