@@ -245,11 +245,39 @@
 
   <!-- Furs AI -->
   <section id="v-ai" class="view" hidden>
-    <div class="card center ai">
+    <!-- Сообщение вместо чата: нет входа, выключен, отключён человеку -->
+    <div id="ai-note" class="card center ai" hidden>
       <div class="ai-icon">🤖</div>
       <h1>Furs AI</h1>
-      <p class="soon">В разработке</p>
-      <p class="muted">Скоро здесь появится ИИ-помощник бота Fyrys. Следите за новостями в боте.</p>
+      <p class="muted" id="ai-note-text"></p>
+      <a class="btn primary" id="ai-note-bot" target="_blank" rel="noopener" hidden>Открыть бота</a>
+    </div>
+    <!-- Вход в Furs AI: номер телефона и соглашение -->
+    <div id="ai-gate" class="card" hidden>
+      <h1>🤖 Furs AI</h1>
+      <p class="muted">ИИ-помощник бота Fyrys. Тестовая версия — может ошибаться. Чтобы начать, нужно два шага — один раз.</p>
+      <div class="ai-step" id="ai-step-phone">
+        <div class="ai-step-head"><span class="ai-num" id="ai-phone-num">1</span><b>Подтвердите номер телефона</b></div>
+        <p class="desc" id="ai-phone-text">Бот пришлёт в личку кнопку «📱 Отправить мой номер». Номер нужен, чтобы при жалобе было понятно, кто отправил запрос. Никому не показывается.</p>
+        <button class="btn primary" id="ai-phone-btn" type="button">📱 Подтвердить номер</button>
+      </div>
+      <div class="ai-step" id="ai-step-terms">
+        <div class="ai-step-head"><span class="ai-num">2</span><b>Примите соглашение</b></div>
+        <label class="ai-agree"><input type="checkbox" id="ai-agree">
+          <span>Я согласен(на): за содержание моих запросов — в том числе за попытки получить незаконный ответ с помощью специально составленных запросов — отвечаю я, отправитель. Запросы и ответы сохраняются на случай жалобы.
+          <a id="ai-terms-link" target="_blank" rel="noopener">Полный текст соглашения</a></span></label>
+        <button class="btn primary" id="ai-terms-btn" type="button" disabled>Принять и начать</button>
+      </div>
+    </div>
+    <!-- Чаты с Furs AI -->
+    <div id="ai-app" hidden>
+      <div class="ai-chats" id="ai-chats"></div>
+      <div class="ai-msgs" id="ai-msgs" aria-live="polite"></div>
+      <form class="ai-form" id="ai-form" autocomplete="off">
+        <textarea id="ai-input" rows="1" maxlength="1500" placeholder="Спросите Furs AI…" aria-label="Вопрос для Furs AI"></textarea>
+        <button class="btn primary ai-send" id="ai-send" type="submit" aria-label="Отправить">➤</button>
+      </form>
+      <p class="hint ai-hint" id="ai-hint"></p>
     </div>
   </section>
 </main>

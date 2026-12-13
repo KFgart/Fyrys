@@ -1,13 +1,1 @@
-// Настройки сайта — меняйте только этот файл.
-window.FYRYS = {
-  // Адрес API бота по HTTPS, без «/» в конце: данные берутся с /iriska/api/state и /iriska/api/candles.
-  // Для проверки можно открыть сайт с параметром: ?api=https://адрес
-  apiBase: "https://bot.iris-bot.ru",
-
-  // true — брать готовые файлы с VPS (служба iriska-cache): выдерживает любое число посетителей.
-  // Если файлов нет, сайт сам переходит на прямой API бота.
-  apiStatic: true,
-
-  // Ссылка на бота в MAX — кнопка «Купить ириски». Пусто — кнопки не будет.
-  botUrl: "https://max.ru/se13601639_1_bot",
-};
+window.FYRYS={apiBase:"https://bot.iris-bot.ru",apiStatic:!0,botUrl:"https://max.ru/se13601639_1_bot"};
