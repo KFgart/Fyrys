@@ -270,14 +270,28 @@
       </div>
     </div>
     <!-- Чаты с Furs AI -->
-    <div id="ai-app" hidden>
-      <div class="ai-chats" id="ai-chats"></div>
-      <div class="ai-msgs" id="ai-msgs" aria-live="polite"></div>
-      <form class="ai-form" id="ai-form" autocomplete="off">
-        <textarea id="ai-input" rows="1" maxlength="1500" placeholder="Спросите Furs AI…" aria-label="Вопрос для Furs AI"></textarea>
-        <button class="btn primary ai-send" id="ai-send" type="submit" aria-label="Отправить">➤</button>
-      </form>
-      <p class="hint ai-hint" id="ai-hint"></p>
+    <div id="ai-app" class="ai-app" hidden>
+      <aside class="ai-side" id="ai-side" aria-label="Чаты Furs AI">
+        <button type="button" class="ai-new" id="ai-new">✎ Новый чат</button>
+        <nav class="ai-list" id="ai-list"></nav>
+        <p class="ai-side-foot" id="ai-side-foot"></p>
+      </aside>
+      <div class="ai-scrim" id="ai-scrim" hidden></div>
+      <div class="ai-main">
+        <div class="ai-head">
+          <button type="button" class="ai-ibtn" id="ai-menu" aria-label="Список чатов">☰</button>
+          <div class="ai-title" id="ai-title">Новый чат</div>
+          <button type="button" class="ai-ibtn" id="ai-new2" aria-label="Новый чат">✎</button>
+        </div>
+        <div class="ai-scroll" id="ai-scroll"><div class="ai-msgs" id="ai-msgs" aria-live="polite"></div></div>
+        <form class="ai-composer" id="ai-form" autocomplete="off">
+          <div class="ai-box">
+            <textarea id="ai-input" rows="1" maxlength="1500" placeholder="Спросите Furs AI…" aria-label="Вопрос для Furs AI"></textarea>
+            <button class="ai-send" id="ai-send" type="submit" aria-label="Отправить" disabled>↑</button>
+          </div>
+          <p class="ai-hint" id="ai-hint"></p>
+        </form>
+      </div>
     </div>
   </section>
 </main>
