@@ -433,3 +433,6 @@ main.aiapp { max-width: none; padding: 0; }
   .ai-ex { grid-template-columns: 1fr; }
 }
 @media (min-width: 861px) { .ai-scrim { display: none !important; } }
+
+/* переключатель MAX / Telegram над списком чатов (связанный аккаунт) */
+.plat-seg { margin: 0 0 10px; }
