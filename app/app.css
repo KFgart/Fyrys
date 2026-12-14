@@ -392,6 +392,38 @@ main.aiapp { max-width: none; padding: 0; }
 .ai-send:disabled { background: var(--line); color: var(--muted); cursor: default; }
 .ai-send.wait { animation: ai-pulse 1.2s infinite; }
 .ai-hint { max-width: 760px; margin: 6px auto 0; text-align: center; font-size: 11.5px; color: var(--muted); }
+/* админ-панель Furs AI */
+.ai-adm-open { margin-top: 4px; }
+.ai-main.ai-adm-on .ai-head, .ai-main.ai-adm-on .ai-scroll, .ai-main.ai-adm-on .ai-composer { display: none; }
+.ai-adm { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.ai-adm-head { display: flex; align-items: center; gap: 6px; padding: 4px 6px; background: var(--card); border-bottom: 1px solid var(--line); }
+.ai-adm-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 16px 30px; }
+.ai-adm-body > * { max-width: 760px; margin-left: auto; margin-right: auto; }
+.ai-adm-search { display: flex; gap: 8px; margin-bottom: 10px; }
+.ai-adm-search input { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  border-radius: 10px; padding: 9px 12px; font: inherit; }
+.ai-adm-tabs { display: flex; gap: 6px; margin-bottom: 6px; }
+.ai-adm-tab { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 6px 12px;
+  font-size: 13px; cursor: pointer; }
+.ai-adm-tab.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.ai-adm-note, .ai-adm-empty { color: var(--muted); font-size: 12.5px; margin: 8px 0; }
+.ai-adm-row { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; }
+.ai-adm-row:hover { border-color: var(--accent); }
+.ai-adm-name { font-weight: 700; font-size: 14.5px; overflow-wrap: anywhere; }
+.ai-adm-sub { color: var(--muted); font-size: 12.5px; margin-top: 2px; overflow-wrap: anywhere; }
+.ai-adm-badge { margin-left: 8px; background: var(--bad-soft); color: var(--bad); border-radius: 999px; padding: 1px 8px;
+  font-size: 11.5px; font-weight: 700; }
+.ai-adm-card { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 12px; margin-bottom: 12px;
+  display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.ai-adm-h { font-size: 14px; margin: 14px 0 8px; }
+.ai-adm-more { display: block; margin: 6px auto 0; }
+.ai-adm-msgs { display: flex; flex-direction: column; gap: 14px; }
+.ai-adm-m { display: flex; flex-direction: column; align-items: stretch; }
+.ai-adm-m.me { align-items: flex-end; }
+.ai-adm-meta { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11.5px; margin-top: 4px; }
+.ai-adm-del { padding: 2px 8px; font-size: 12px; }
+.ai-m.gone { opacity: .6; font-style: italic; }
 @media (max-width: 860px) {
   .ai-side { position: absolute; top: 0; bottom: 0; left: 0; z-index: 3; width: 84%; max-width: 300px; transform: translateX(-102%);
     transition: transform .22s ease; box-shadow: 4px 0 18px rgba(0, 0, 0, .2); }

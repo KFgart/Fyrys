@@ -251,6 +251,7 @@
       <h1>Furs AI</h1>
       <p class="muted" id="ai-note-text"></p>
       <a class="btn primary" id="ai-note-bot" target="_blank" rel="noopener" hidden>Открыть бота</a>
+      <p><button type="button" class="btn small" id="ai-note-adm" hidden>🛡 Админ-панель</button></p>
     </div>
     <!-- Вход в Furs AI: номер телефона и соглашение -->
     <div id="ai-gate" class="card" hidden>
@@ -275,6 +276,7 @@
         <button type="button" class="ai-new" id="ai-new">✎ Новый чат</button>
         <nav class="ai-list" id="ai-list"></nav>
         <p class="ai-side-foot" id="ai-side-foot"></p>
+        <button type="button" class="ai-new ai-adm-open" id="ai-adm-open" hidden>🛡 Админ-панель</button>
       </aside>
       <div class="ai-scrim" id="ai-scrim" hidden></div>
       <div class="ai-main">
@@ -291,6 +293,15 @@
           </div>
           <p class="ai-hint" id="ai-hint"></p>
         </form>
+        <!-- Админ-панель Furs AI: только создатель бота (сервер проверяет сам) -->
+        <section class="ai-adm" id="ai-adm" hidden>
+          <div class="ai-adm-head">
+            <button type="button" class="ai-ibtn" id="ai-adm-back" aria-label="Назад">←</button>
+            <div class="ai-title" id="ai-adm-title">Админ-панель</div>
+            <button type="button" class="ai-ibtn" id="ai-adm-close" aria-label="Закрыть админ-панель">✕</button>
+          </div>
+          <div class="ai-adm-body" id="ai-adm-body"></div>
+        </section>
       </div>
     </div>
   </section>
