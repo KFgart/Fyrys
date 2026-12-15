@@ -423,6 +423,36 @@ main.aiapp { max-width: none; padding: 0; }
 .ai-adm-m.me { align-items: flex-end; }
 .ai-adm-meta { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11.5px; margin-top: 4px; }
 .ai-adm-del { padding: 2px 8px; font-size: 12px; }
+.ai-policy-open, .ai-policy-tab, .ai-policy-level, .ai-policy-test {
+  border: 1px solid var(--line); background: var(--card); border-radius: 12px; text-align: left;
+}
+.ai-policy-open { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; cursor: pointer;
+  margin-bottom: 14px; padding: 12px 14px; width: 100%; color: var(--ink); }
+.ai-policy-open span { color: var(--muted); font-size: 13px; }
+.ai-policy-open::after { content: "›"; margin-left: auto; font-size: 22px; color: var(--accent); line-height: 1; }
+.ai-policy-open:hover, .ai-policy-tab:hover, .ai-policy-level:hover { border-color: var(--accent); }
+.ai-adm-body > .ai-policy { max-width: 620px; font-size: 14px; }
+.ai-policy-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ai-policy-tab { padding: 11px 14px; cursor: pointer; font-size: 15px; }
+.ai-policy-tab span, .ai-policy-desc { display: block; font-size: 13px; line-height: 1.4; margin-top: 3px; color: var(--muted); }
+.ai-policy-tab[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.ai-policy-tab[aria-pressed="true"] strong { color: var(--accent); }
+.ai-policy-options { min-width: 0; border: 0; margin: 18px 0 12px; padding: 0; }
+.ai-policy-options legend { padding: 0; font-size: 15px; font-weight: 700; }
+.ai-policy-level { display: flex; align-items: flex-start; cursor: pointer; gap: 11px; margin-top: 8px; padding: 11px 13px; }
+.ai-policy-level input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--accent); }
+.ai-policy-level.on { border-color: var(--accent); }
+.ai-policy-level.on strong { color: var(--accent); }
+.ai-policy-actions, .ai-policy-check { display: flex; align-items: center; gap: 8px; }
+.ai-policy-actions { margin-bottom: 8px; }
+.ai-policy .btn { min-height: 42px; line-height: 1.25; }
+.ai-policy-actions .primary { flex: 1; }
+.ai-policy-test { margin-top: 18px; padding: 13px; }
+.ai-policy-test textarea { display: block; resize: vertical; font: inherit; font-size: 16px; width: 100%;
+  min-height: 56px; padding: 9px 10px; margin: 10px 0; background: var(--bg); color: var(--ink);
+  border-radius: 9px; border: 1px solid var(--line); }
+.ai-policy-result { font-size: 13px; font-weight: 600; color: var(--ok); overflow-wrap: anywhere; }
+.ai-policy-result.refused { color: var(--bad); }
 .ai-m.gone { opacity: .6; font-style: italic; }
 @media (max-width: 860px) {
   .ai-side { position: absolute; top: 0; bottom: 0; left: 0; z-index: 3; width: 84%; max-width: 300px; transform: translateX(-102%);
