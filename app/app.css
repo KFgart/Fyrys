@@ -235,6 +235,30 @@ form.inline .btn { padding: 10px 16px; cursor: pointer; }
 .fcard .params select { width: auto; color: var(--ink); background: var(--bg); padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; }
 .msglink { display: inline-block; margin-top: 6px; font-size: 13.5px; font-weight: 600; color: var(--accent); text-decoration: none; }
 .fcard.as { border-color: var(--accent); }
+#v-chat.guard-only > :not(#guard-only) { display: none; }
+.ai-guard { border-color: var(--accent); padding: 14px; }
+.ag-heading, .ag-row { display: flex; align-items: center; gap: 8px; }
+.ag-heading { flex-wrap: wrap; }
+.ag-badge { border-radius: 6px; background: var(--accent-soft); color: var(--accent);
+  font-size: 11.5px; font-weight: 700; padding: 3px 7px; }
+.ai-guard .desc { margin: 6px 0 0; line-height: 1.4; }
+.ag-status, .ag-balance, .ag-warn, .ag-error { margin: 8px 0 0; font-size: 13px; }
+.ag-on { color: var(--ok); }
+.ag-error { color: var(--bad); }
+.ag-confirm, .ag-warn { background: var(--bg); padding: 10px; border-radius: 10px; overflow-wrap: anywhere; }
+.ag-warn { background: var(--warn-soft); }
+.ag-sale, .ag-save, .ag-settings, .ag-rule, .ag-row { margin-top: 12px; }
+.ag-rule, .ag-settings { border-top: 1px solid var(--line); }
+.ag-rule { padding-top: 12px; }
+.ag-row { justify-content: space-between; font-size: 14px; }
+.ag-row .seg { margin: 0; min-width: 116px; }
+.ag-row button { cursor: pointer; }
+.ag-row .btn { flex: 1; padding: 10px 6px; }
+.ag-row select { width: calc(50% - 4px); padding: 9px 7px; border-radius: 9px; background: var(--bg);
+  color: var(--ink); border: 1px solid var(--line); }
+.ai-guard button:disabled { opacity: .55; cursor: default; }
+.ai-guard.saving { pointer-events: none; opacity: .6; }
+.ai-guard .btn { font-size: 14px; }
 .raid-now { margin: 8px 0 0; padding: 7px 10px; border-radius: 9px; background: var(--bad-soft); color: var(--bad); font-weight: 700; font-size: 13.5px; }
 
 /* ---------- Пост в канал ---------- */
