@@ -415,6 +415,19 @@ main.aiapp { max-width: none; padding: 0; }
   font-weight: 800; flex: none; cursor: pointer; }
 .ai-send:disabled { background: var(--line); color: var(--muted); cursor: default; }
 .ai-send.wait { animation: ai-pulse 1.2s infinite; }
+/* фото к вопросу Furs AI */
+.ai-clip { width: 36px; height: 36px; margin-left: -8px; border: 0; border-radius: 50%; background: none; color: var(--muted);
+  font-size: 19px; flex: none; cursor: pointer; }
+.ai-clip:hover { background: var(--accent-soft); }
+.ai-clip:disabled { opacity: .45; cursor: default; background: none; }
+.ai-att { max-width: 760px; margin: 0 auto 6px; display: flex; }
+.ai-att-p { position: relative; }
+.ai-att-p img { display: block; height: 72px; max-width: 160px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
+.ai-att-p.loading img { opacity: .45; animation: ai-pulse 1.2s infinite; }
+.ai-att-x { position: absolute; top: -7px; right: -7px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); font-size: 12px; line-height: 1; cursor: pointer; }
+.ai-form-drop .ai-box { border-color: var(--accent); border-style: dashed; }
+.ai-m-img { display: block; max-width: 100%; max-height: 260px; border-radius: 12px; margin: 2px 0 6px auto; }
 .ai-hint { max-width: 760px; margin: 6px auto 0; text-align: center; font-size: 11.5px; color: var(--muted); }
 /* админ-панель Furs AI */
 .ai-adm-open { margin-top: 4px; }

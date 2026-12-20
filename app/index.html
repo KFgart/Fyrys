@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Панель — Fyrys</title>
 <link rel="icon" href="../kurs/img/favicon.png">
-<link rel="stylesheet" href="app.css?v=1214i">
+<link rel="stylesheet" href="app.css?v=1214w">
 <script src="https://st.max.ru/js/max-web-app.js"></script>
 </head>
 <body>
@@ -289,7 +289,13 @@
         </div>
         <div class="ai-scroll" id="ai-scroll"><div class="ai-msgs" id="ai-msgs" aria-live="polite"></div></div>
         <form class="ai-composer" id="ai-form" autocomplete="off">
+          <div class="ai-att" id="ai-att" hidden>
+            <div class="ai-att-p" id="ai-att-p"><img id="ai-att-img" alt="Прикреплённое фото">
+              <button type="button" class="ai-att-x" id="ai-att-x" aria-label="Убрать фото">✕</button></div>
+          </div>
           <div class="ai-box">
+            <button type="button" class="ai-clip" id="ai-clip" aria-label="Прикрепить фото" title="Прикрепить фото" hidden>📎</button>
+            <input type="file" id="ai-photo" accept="image/*" hidden>
             <textarea id="ai-input" rows="1" maxlength="1500" placeholder="Спросите Furs AI…" aria-label="Вопрос для Furs AI"></textarea>
             <button class="ai-send" id="ai-send" type="submit" aria-label="Отправить" disabled>↑</button>
           </div>
@@ -311,6 +317,6 @@
 
 <div class="toast" id="toast" role="status" hidden></div>
 <script src="../kurs/config.js"></script>
-<script src="app.js?v=1214i"></script>
+<script src="app.js?v=1214w"></script>
 </body>
 </html>
