@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Панель — Fyrys</title>
 <link rel="icon" href="../kurs/img/favicon.png">
-<link rel="stylesheet" href="app.css?v=1215u">
+<link rel="stylesheet" href="app.css?v=1216s">
 <script src="https://st.max.ru/js/max-web-app.js"></script>
 </head>
 <body>
@@ -38,7 +38,11 @@
 
   <!-- Мои чаты -->
   <section id="v-chats" class="view" hidden>
-    <p class="hint">Ваши чаты с ботом. Откройте чат, чтобы посмотреть свой ранг и доступ к командам. Админы с 5 ранга там же меняют доступ.</p>
+    <button type="button" class="chat links-entry" id="links-entry">
+      <span class="ava">🔗</span>
+      <span class="txt"><b>Связи каналов и чатов</b><span>Обязательная подписка: карта ваших чатов и каналов</span></span>
+      <span class="chev">›</span>
+    </button>
     <div id="chats" class="list"></div>
     <p id="chats-empty" class="card center muted" hidden>Чатов пока нет. Напишите что-нибудь в чате с ботом или нажмите там «🛠 Открыть панель» (команда «панель»).</p>
   </section>
@@ -51,6 +55,7 @@
       <p class="rank-line">Ваш ранг: <span class="rank-badge" id="c-rank"></span> <span id="c-rank-name"></span></p>
       <p class="id-line muted small"><button type="button" class="id-copy" id="c-id" title="Скопировать"></button></p>
       <ul class="rights" id="c-rights"></ul>
+      <button type="button" class="link-btn" id="c-links"><b>🔗 Связать</b><small>проверка на подписку</small></button>
       <label class="switch" id="silent-box" hidden>
         <input type="checkbox" id="silent"><span class="slider"></span>
         <span>Тихо — не писать в чат об изменениях</span>
@@ -240,6 +245,51 @@
     <div id="post-list" class="list"></div>
   </section>
 
+  <!-- Связи каналов и чатов: карта обязательных подписок (v1216s) -->
+  <section id="v-links" class="view lm" hidden>
+    <div class="lm-bar" id="lm-bar">
+      <div class="lm-row">
+        <div class="seg lm-kind" id="lm-kind" role="tablist" aria-label="Что показывать">
+          <button type="button" data-k="all" aria-pressed="true">Все</button>
+          <button type="button" data-k="chat" aria-pressed="false">💬 Чаты</button>
+          <button type="button" data-k="channel" aria-pressed="false">📢 Каналы</button>
+        </div>
+        <span id="lm-q-box"></span>
+      </div>
+      <div class="lm-row">
+        <label class="lm-min">от <select id="lm-min" aria-label="Сколько участников минимум">
+          <option value="0">0</option><option value="10">10</option><option value="50">50</option>
+          <option value="100">100</option><option value="500">500</option><option value="1000">1000</option>
+          <option value="10000">10 000</option>
+        </select> чел.</label>
+        <label class="check lm-mine"><input type="checkbox" id="lm-mine"> могу связать</label>
+        <button type="button" class="btn small" id="lm-reset">Сбросить фильтры</button>
+      </div>
+      <div id="lm-plat"></div>
+    </div>
+    <div class="lm-stage" id="lm-stage">
+      <div class="lm-world" id="lm-world">
+        <svg class="lm-edges" id="lm-edges" aria-hidden="true"></svg>
+        <div class="lm-nodes" id="lm-nodes"></div>
+      </div>
+      <div class="lm-zoom">
+        <button type="button" id="lm-zin" aria-label="Приблизить">＋</button>
+        <button type="button" id="lm-zout" aria-label="Отдалить">−</button>
+        <button type="button" id="lm-fit" aria-label="Показать все">⤢</button>
+        <button type="button" id="lm-add" aria-label="Добавить канал или чат по ссылке">📢</button>
+      </div>
+      <div class="lm-banner" id="lm-banner" hidden><span id="lm-banner-t"></span>
+        <button type="button" id="lm-banner-x" aria-label="Отменить">✕</button></div>
+      <p class="lm-empty" id="lm-empty" hidden></p>
+    </div>
+    <div class="lm-tray" id="lm-tray">
+      <button type="button" class="lm-tray-head" id="lm-tray-head" aria-expanded="true"></button>
+      <div class="lm-tray-list" id="lm-tray-list"></div>
+    </div>
+    <div class="lm-scrim" id="lm-scrim" hidden></div>
+    <div class="lm-sheet" id="lm-sheet" role="dialog" aria-modal="true" hidden></div>
+  </section>
+
   <section id="v-kurs" class="view" hidden></section>
 
   <!-- Furs AI -->
@@ -315,6 +365,6 @@
 
 <div class="toast" id="toast" role="status" hidden></div>
 <script src="../kurs/config.js"></script>
-<script src="app.js?v=1216r"></script>
+<script src="app.js?v=1216s"></script>
 </body>
 </html>
