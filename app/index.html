@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Панель — Fyrys</title>
 <link rel="icon" href="../kurs/img/favicon.png">
-<link rel="stylesheet" href="app.css?v=1216s">
+<link rel="stylesheet" href="app.css?v=1216t">
 <script src="https://st.max.ru/js/max-web-app.js"></script>
 </head>
 <body>
@@ -256,14 +256,10 @@
         </div>
         <span id="lm-q-box"></span>
       </div>
-      <div class="lm-row">
-        <label class="lm-min">от <select id="lm-min" aria-label="Сколько участников минимум">
-          <option value="0">0</option><option value="10">10</option><option value="50">50</option>
-          <option value="100">100</option><option value="500">500</option><option value="1000">1000</option>
-          <option value="10000">10 000</option>
-        </select> чел.</label>
-        <label class="check lm-mine"><input type="checkbox" id="lm-mine"> могу связать</label>
-        <button type="button" class="btn small" id="lm-reset">Сбросить фильтры</button>
+      <div class="lm-row lm-one">
+        <label class="lm-min">от <input type="text" id="lm-min" inputmode="numeric" maxlength="7" placeholder="0" autocomplete="off" aria-label="Сколько участников минимум"> чел.</label>
+        <label class="check lm-mine"><input type="checkbox" id="lm-mine"><span>могу связать</span></label>
+        <button type="button" class="btn small" id="lm-reset" aria-label="Сбросить фильтры">Сбросить<span class="lm-long">&nbsp;фильтры</span></button>
       </div>
       <div id="lm-plat"></div>
     </div>
@@ -276,6 +272,7 @@
         <button type="button" id="lm-zin" aria-label="Приблизить">＋</button>
         <button type="button" id="lm-zout" aria-label="Отдалить">−</button>
         <button type="button" id="lm-fit" aria-label="Показать все">⤢</button>
+        <button type="button" id="lm-tidy" aria-label="Расставить кружки заново" title="Расставить заново">▦</button>
         <button type="button" id="lm-add" aria-label="Добавить канал или чат по ссылке">📢</button>
       </div>
       <div class="lm-banner" id="lm-banner" hidden><span id="lm-banner-t"></span>
@@ -365,6 +362,6 @@
 
 <div class="toast" id="toast" role="status" hidden></div>
 <script src="../kurs/config.js"></script>
-<script src="app.js?v=1216s"></script>
+<script src="app.js?v=1216t"></script>
 </body>
 </html>
