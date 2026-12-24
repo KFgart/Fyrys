@@ -627,9 +627,14 @@ main.lmap ~ .toast { top: calc(var(--head-h, 100px) + 8px); bottom: auto; pointe
 .lm-sheet .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .lm-sheet .actions .btn { cursor: pointer; padding: 9px 14px; }
 .lm-list { list-style: none; padding: 0; margin: 4px 0 6px; display: flex; flex-direction: column; gap: 6px; }
-.lm-list button { width: 100%; display: flex; align-items: center; gap: 8px; text-align: left; border: 1px solid var(--line);
+.lm-list li { display: flex; gap: 6px; }
+.lm-list button { flex: 1; min-width: 0; overflow-wrap: anywhere; display: flex; align-items: center; gap: 8px; text-align: left; border: 1px solid var(--line);
   background: var(--bg); color: var(--ink); border-radius: 10px; padding: 7px 10px; cursor: pointer; font-size: 13.5px; }
 .lm-list .muted { margin-left: auto; font-size: 12px; }
+.lm-list .lm-rm { flex: none; min-width: 42px; min-height: 40px; justify-content: center; padding: 0 10px; font-size: 15px;
+  color: var(--muted); overflow-wrap: normal; white-space: nowrap; }
+.lm-list .lm-rm.sure { color: #fff; background: var(--bad); border-color: var(--bad); font-size: 13px; font-weight: 700; }
+.lm-list .lm-rm:disabled { opacity: .55; }
 .lm-opt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 12px; padding: 10px;
   margin: 8px 0; cursor: pointer; font-size: 13.5px; }
 .lm-opt input { margin-top: 3px; flex: none; }
