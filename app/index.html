@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Панель — Fyrys</title>
 <link rel="icon" href="../kurs/img/favicon.png">
-<link rel="stylesheet" href="app.css?v=1216z">
+<link rel="stylesheet" href="app.css?v=1217i">
 <script src="https://st.max.ru/js/max-web-app.js"></script>
 </head>
 <body>
@@ -55,18 +55,52 @@
       <p class="rank-line">Ваш ранг: <span class="rank-badge" id="c-rank"></span> <span id="c-rank-name"></span></p>
       <p class="id-line muted small"><button type="button" class="id-copy" id="c-id" title="Скопировать"></button></p>
       <ul class="rights" id="c-rights"></ul>
-      <button type="button" class="link-btn" id="c-links"><b>🔗 Связать</b><small>проверка на подписку</small></button>
-      <label class="switch" id="silent-box" hidden>
-        <input type="checkbox" id="silent"><span class="slider"></span>
-        <span>Тихо — не писать в чат об изменениях</span>
-      </label>
-      <div class="owner" id="owner-box" hidden>
-        <label for="silent-rank">Кому можно менять тихо:</label>
-        <select id="silent-rank">
-          <option value="5">с 5 ранга</option>
-          <option value="6">только создателю (6)</option>
-          <option value="7">никому — всегда писать в чат</option>
-        </select>
+      <button type="button" class="extra-btn" id="c-more" aria-expanded="false" aria-controls="c-extra">
+        <span aria-hidden="true">⚙️</span> Дополнительные функции
+      </button>
+      <div id="c-extra" class="extra-menu" hidden>
+        <div id="quiet-settings" hidden>
+          <div id="silent-box" hidden>
+            <label class="switch">
+              <input type="checkbox" id="silent"><span class="slider"></span>
+              <span><b>Тихо</b><small>Не писать в чат об изменениях</small></span>
+            </label>
+          </div>
+          <div class="owner" id="owner-box" hidden>
+            <label for="silent-rank">Кому можно менять тихо:</label>
+            <select id="silent-rank">
+              <option value="5">с 5 ранга</option>
+              <option value="6">только создателю (6)</option>
+              <option value="7">никому — всегда писать в чат</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="extra-btn" id="c-links">
+          <span><b>🔗 Связать</b><small>проверка на подписку</small></span>
+        </button>
+        <div id="ac-box" hidden>
+          <button type="button" class="extra-btn" id="ac-btn" aria-expanded="false" aria-controls="ac-panel">
+            <span><b>💬 Автокомментарий</b><small id="ac-status">Под новыми постами канала</small></span>
+          </button>
+          <div id="ac-panel" hidden>
+            <p class="muted small" id="ac-note" role="status"></p>
+            <button type="button" class="btn" id="ac-reload" hidden>Загрузить заново</button>
+            <div id="ac-editor" hidden>
+              <p class="small" id="ac-warning" hidden>Включите комментарии в канале и дайте боту права читать все сообщения, писать посты и комментарии.</p>
+              <div class="seg two" role="group" aria-label="Отправка автокомментария">
+                <button type="button" id="ac-on" aria-pressed="false">Вкл</button>
+                <button type="button" id="ac-off" aria-pressed="true">Выкл</button>
+              </div>
+              <p class="muted small">Бот напишет этот текст под каждым новым постом. При выключении текст сохранится.</p>
+              <label for="ac-text"><b>Текст комментария</b><span id="ac-count" class="muted small"></span></label>
+              <textarea id="ac-text" rows="5" aria-describedby="ac-count" placeholder="Например: что вы об этом думаете?"></textarea>
+              <div class="actions">
+                <button type="button" class="btn primary" id="ac-save" disabled>Сохранить</button>
+                <button type="button" class="btn" id="ac-cancel">Отмена</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
       <div id="post-box" class="post-box" hidden>
         <div class="post-row">
@@ -362,6 +396,6 @@
 
 <div class="toast" id="toast" role="status" hidden></div>
 <script src="../kurs/config.js"></script>
-<script src="app.js?v=1216z"></script>
+<script src="app.js?v=1217i"></script>
 </body>
 </html>

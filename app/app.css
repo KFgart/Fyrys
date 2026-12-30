@@ -519,15 +519,41 @@ main.aiapp { max-width: none; padding: 0; }
 /* переключатель MAX / Telegram над списком чатов (связанный аккаунт) */
 .plat-seg { margin: 0 0 10px; }
 
+/* Дополнительные функции выбранного чата или канала */
+.extra-btn { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px; font-weight: 700;
+  cursor: pointer; text-align: left; background: none; border: 0; color: var(--ink); }
+.extra-btn::after { content: ""; flex: none; margin: 0 4px 0 auto; width: 7px; height: 7px;
+  border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.extra-btn[aria-expanded="false"]::after { transform: rotate(45deg); margin-top: -4px; }
+.extra-btn[aria-expanded="true"]::after { transform: rotate(225deg); margin-top: 4px; }
+.extra-menu small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+#c-more { margin-top: 8px; border: 1px solid var(--accent); color: var(--accent); background: var(--accent-soft); border-radius: 12px; }
+@media (max-width: 355px) { #c-more { font-size: 14px; gap: 5px; padding-inline: 9px; } }
+#c-more[aria-expanded="true"] { border-radius: 12px 12px 0 0; }
+.extra-menu { border: 1px solid var(--line); border-top: 0; border-radius: 0 0 12px 12px; }
+.extra-menu .extra-btn:hover { color: var(--accent); }
+#quiet-settings { padding: 12px; border-bottom: 1px solid var(--line); }
+#silent-box { display: flex; align-items: center; gap: 6px; }
+#silent-box .switch { flex: 1; margin: 0; }
+#silent-box[hidden] + .owner { margin-top: 0; }
+#ac-box { border-top: 1px solid var(--line); }
+#ac-panel { padding: 0 12px 14px; }
+#ac-panel p { margin: 0 0 10px; }
+#ac-panel .seg { margin: 0 0 8px; }
+#ac-panel .seg button { min-height: 38px; }
+#ac-panel label { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
+#ac-text { display: block; resize: vertical; font: inherit; font-size: 16px; width: 100%; margin-top: 6px;
+  color: var(--ink); background: var(--card); padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
+#ac-text:focus { outline: 2px solid var(--accent); }
+#ac-panel .btn { padding: 10px 12px; cursor: pointer; }
+#ac-panel .btn:disabled { opacity: .55; cursor: default; }
+#ac-save { flex: 1; }
+#ac-panel .bad, #ac-warning { color: var(--bad); }
+
 /* ---------- Связи каналов и чатов: карта обязательных подписок (v1216s) ---------- */
 .links-entry { margin-bottom: 10px; border-color: var(--accent); background: var(--accent-soft); }
 .links-entry .ava { background: var(--accent); font-size: 20px; }
 .links-entry .txt b { color: var(--accent); }
-.link-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; margin: 4px 0 2px;
-  padding: 9px 14px; border-radius: 12px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent);
-  cursor: pointer; text-align: left; }
-.link-btn b { font-size: 15px; }
-.link-btn small { font-size: 12px; color: var(--muted); font-weight: 600; }
 main.lmap { max-width: none; padding: 0; }
 /* на карте — сверху: не закрывать нижнюю панель и поля в окне настроек */
 main.lmap ~ .toast { top: calc(var(--head-h, 100px) + 8px); bottom: auto; pointer-events: none; }
